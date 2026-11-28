@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@/shared/ui/Toast";
 import { login } from "../api.ts";
 import { safeNext, validateLogin, type LoginInput } from "../validation.ts";
+import { shake } from "../motion.ts";
 import { Field, PasswordInput, SubmitButton } from "./fields";
 
 export function LoginForm() {
@@ -28,6 +29,7 @@ export function LoginForm() {
     const errs = validateLogin(d);
     setBad(errs);
     if (errs.email || errs.password) {
+      shake(formRef.current);
       requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
       return;
     }
@@ -37,6 +39,7 @@ export function LoginForm() {
       router.replace(safeNext(new URLSearchParams(window.location.search).get("next")));
     } catch (err) {
       setAlert(err instanceof Error ? err.message : "Gagal masuk.");
+      shake(formRef.current);
       setBusy(false);
     }
   };
@@ -99,7 +102,7 @@ export function LoginForm() {
       </label>
       <SubmitButton busy={busy}>Masuk</SubmitButton>
       <div className="divider">atau</div>
-      <Link className="btn btn-lg btn-block" href="/app">
+      <Link className="btn btn-lg btn-block" href="/workspace">
         Coba tanpa akun
       </Link>
       <p className="switch">

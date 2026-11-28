@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@/shared/ui/Toast";
 import { register } from "../api.ts";
 import { LEVELS, pwScore, validateRegister, type RegisterInput } from "../validation.ts";
+import { shake } from "../motion.ts";
 import { Field, PasswordInput, SubmitButton } from "./fields";
 
 export function RegisterForm() {
@@ -28,6 +29,7 @@ export function RegisterForm() {
     const errs = validateRegister(d);
     setBad(errs);
     if (Object.values(errs).some(Boolean)) {
+      shake(formRef.current);
       requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
       return;
     }
@@ -36,9 +38,10 @@ export function RegisterForm() {
       const { terms: _terms, ...body } = d; // eslint-disable-line @typescript-eslint/no-unused-vars
       await register(body);
       toast("Akun dibuat. Cek email untuk verifikasi.");
-      setTimeout(() => router.replace("/app"), 1200);
+      setTimeout(() => router.replace("/workspace"), 1200);
     } catch (err) {
       setAlert(err instanceof Error ? err.message : "Gagal membuat akun.");
+      shake(formRef.current);
       setBusy(false);
     }
   };

@@ -31,9 +31,9 @@ test("pwScore naik sesuai variasi karakter", () => {
 });
 
 test("safeNext menolak redirect ke luar situs", () => {
-  assert.equal(safeNext("/app"), "/app");
-  assert.equal(safeNext(null), "/app");
-  assert.equal(safeNext("//evil.com"), "/app");
-  assert.equal(safeNext("/\\evil.com"), "/app");
-  assert.equal(safeNext("https://evil.com"), "/app");
+  assert.equal(safeNext("/workspace"), "/workspace");
+  assert.equal(safeNext(null), "/workspace");
+  assert.equal(safeNext("//evil.com"), "/workspace");
+  assert.equal(safeNext("/\\evil.com"), "/workspace");
+  assert.equal(safeNext("https://evil.com"), "/workspace");
 });

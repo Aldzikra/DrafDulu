@@ -45,7 +45,7 @@ export function pwScore(v: string): number {
   return Math.max(1, s);
 }
 
-/** Hanya path internal ("/app", bukan "//evil.com" atau "https://…") → cegah open redirect. */
+/** Hanya path internal ("/workspace", bukan "//evil.com" atau "https://…") → cegah open redirect. */
 export function safeNext(next: string | null): string {
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/app";
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/workspace";
 }

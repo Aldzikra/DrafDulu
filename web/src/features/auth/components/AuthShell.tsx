@@ -1,39 +1,16 @@
 import Link from "next/link";
-import { Check, ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { Brand } from "@/shared/ui/Brand";
+import { AuthSideCopy } from "./AuthSideCopy";
 
-/** Kerangka halaman Masuk/Daftar: panel gelap di kiri (desktop), form di kanan. */
-export function AuthShell({
-  title,
-  desc,
-  points,
-  note,
-  children,
-}: {
-  title: string;
-  desc: string;
-  points: string[];
-  note: string;
-  children: React.ReactNode;
-}) {
+/** Kerangka Masuk/Daftar: panel gelap di kiri (desktop), form di kanan. Dipakai di app/(auth)/layout.tsx. */
+export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="site">
       <div className="auth">
         <aside className="auth-side">
           <Brand inverse />
-          <div>
-            <h2>{title}</h2>
-            <p style={{ marginTop: 12 }}>{desc}</p>
-            <div className="auth-points">
-              {points.map((p) => (
-                <div key={p}>
-                  <Check size={18} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
-                  {p}
-                </div>
-              ))}
-            </div>
-          </div>
-          <small>{note}</small>
+          <AuthSideCopy />
         </aside>
 
         <main className="auth-main">
