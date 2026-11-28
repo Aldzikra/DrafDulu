@@ -1,0 +1,9 @@
+.env
+.scratch/
+uploads/
+web/node_modules/
+web/.next/
+web/.env.local
+backend/bin/
+coverage/
+*.out
