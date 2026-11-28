@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+
+	"drafdulu/backend/pkg/response"
 )
 
 type bucket struct {
@@ -69,9 +71,8 @@ func NewRateLimit(limit int, window time.Duration) gin.HandlerFunc {
 
 	return func(c *gin.Context) {
 		if !limiter.Allow(c.ClientIP()) {
-			c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{
-				"error": "Terlalu banyak permintaan. Coba lagi nanti ya.",
-			})
+			response.Error(c, http.StatusTooManyRequests, response.CodeRateLimited,
+				"Terlalu banyak permintaan. Coba lagi nanti ya.")
 			return
 		}
 		c.Next()

@@ -4,6 +4,8 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+
+	"drafdulu/backend/pkg/response"
 )
 
 // DefaultMaxBodyBytes adalah batas ukuran body request (8 KB).
@@ -13,9 +15,8 @@ const DefaultMaxBodyBytes int64 = 8 << 10
 func BodyLimit(maxBytes int64) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if c.Request.ContentLength > maxBytes {
-			c.AbortWithStatusJSON(http.StatusRequestEntityTooLarge, gin.H{
-				"error": "Ukuran permintaan terlalu besar.",
-			})
+			response.Error(c, http.StatusRequestEntityTooLarge, response.CodeBodyTooLarge,
+				"Ukuran permintaan terlalu besar.")
 			return
 		}
 
