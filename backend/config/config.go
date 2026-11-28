@@ -20,7 +20,7 @@ func Load() Config {
 		DatabaseURL:   os.Getenv("DATABASE_URL"),
 		LLMAPIKey:     firstNonEmpty(os.Getenv("LLM_API_KEY"), os.Getenv("GEMINI_API_KEY")),
 		LLMBaseURL:    getenv("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai"),
-		LLMModel:      getenv("LLM_MODEL", "gemini-2.5-flash"),
+		LLMModel:      getenv("LLM_MODEL", "gemini-3.5-flash-lite"),
 		AllowedOrigin: getenv("ALLOWED_ORIGIN", "http://localhost:3000"),
 	}
 }

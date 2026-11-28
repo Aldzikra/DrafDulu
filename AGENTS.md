@@ -33,7 +33,7 @@ Env lokal (`backend/.env`, jangan di-commit):
 ```
 LLM_API_KEY=...                          # atau GEMINI_API_KEY
 LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
-LLM_MODEL=gemini-2.5-flash
+LLM_MODEL=gemini-3.5-flash-lite
 DATABASE_URL=postgres://postgres:postgres@localhost:5432/drafdulu?sslmode=disable
 ALLOWED_ORIGIN=http://localhost:3000
 ```
