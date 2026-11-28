@@ -65,7 +65,7 @@ fase/0-mvp ●─●─●─┘            \    │           \     │
 **Fitur draft → `internal/draft/`**
 - [x] **T3.1** Prompt `backend/prompts/{dosen,mahasiswa,pengumuman,perbaiki}.md`
 - [x] **T3.2** `model.go` (`Mode`, `Profile`, `Draft`, `TipCode`)
-- [ ] **T3.3** `rules.go` + `rules_test.go` — `ONLY_PING`, `LATE_HOUR`, `MISSING_NIM`, `MISSING_NAME`, `NO_GREETING` (**M5**)
+- [x] **T3.3** `rules.go` + `rules_test.go` — `ONLY_PING`, `LATE_HOUR`, `MISSING_NIM`, `MISSING_NAME`, `NO_GREETING` (**M5**)
 - [ ] **T3.4** `dto.go` + `dto_test.go` — validasi mode & ≤1.000 karakter (**M1, M2**)
 - [ ] **T3.5** `service.go` + `service_test.go` + `mock_test.go` — prompt, LLM, parse JSON, fallback, varian `shorter`/`regenerate` (**M3, M7**)
 - [ ] **T3.6** `repository.go` + `repository_test.go` (integration) — metadata saja
