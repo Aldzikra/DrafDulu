@@ -63,7 +63,7 @@ fase/0-mvp ●─●─●─┘            \    │           \     │
 - [x] **T2.7** `pkg/llm` client + timeout 15 dtk + 1x retry (+ `client_test.go` dengan `httptest`)
 
 **Fitur draft → `internal/draft/`**
-- [ ] **T3.1** Prompt `backend/prompts/{dosen,mahasiswa,pengumuman,perbaiki}.md`
+- [x] **T3.1** Prompt `backend/prompts/{dosen,mahasiswa,pengumuman,perbaiki}.md`
 - [ ] **T3.2** `model.go` (`Mode`, `Profile`, `Draft`, `TipCode`)
 - [ ] **T3.3** `rules.go` + `rules_test.go` — `ONLY_PING`, `LATE_HOUR`, `MISSING_NIM`, `MISSING_NAME`, `NO_GREETING` (**M5**)
 - [ ] **T3.4** `dto.go` + `dto_test.go` — validasi mode & ≤1.000 karakter (**M1, M2**)
