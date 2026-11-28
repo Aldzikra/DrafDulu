@@ -17,6 +17,7 @@ import (
 	"drafdulu/backend/pkg/llm"
 	"drafdulu/backend/pkg/middleware"
 	"drafdulu/backend/internal/draft"
+	"drafdulu/backend/internal/feedback"
 )
 
 func main() {
@@ -32,8 +33,11 @@ func main() {
 		log.Fatalf("gagal inisialisasi LLM: %v", err)
 	}
 
-	repo := &repoStruct{}
-	draftService := draft.NewService(repo, llmClient, cfg.LLMModel, time.Now, func() string { return "uji" })
+	draftRepo := &draftRepoStruct{}
+	draftService := draft.NewService(draftRepo, llmClient, cfg.LLMModel, time.Now, func() string { return "uji" })
+
+	feedbackRepo := &feedbackRepoStruct{}
+	feedbackService := feedback.NewService(feedbackRepo)
 
 	router := gin.New()
 	router.Use(gin.Recovery())
@@ -43,6 +47,7 @@ func main() {
 	router.Use(middleware.NewRateLimit(30, time.Hour))
 
 	draft.RegisterRoutes(router, draft.NewHandler(draftService))
+	feedback.RegisterRoutes(router, feedback.NewHandler(feedbackService))
 
 	router.GET("/healthz", func(c *gin.Context) {
 		c.String(http.StatusOK, "ok")
@@ -72,10 +77,18 @@ func main() {
 	}
 }
 
-type repoStruct struct{}
+type draftRepoStruct struct{}
 
-func (r *repoStruct) Save(ctx context.Context, draft draft.Draft) error {
+func (r *draftRepoStruct) Save(ctx context.Context, d draft.Draft) error {
 	_ = ctx
-	_ = draft
+	_ = draft.Draft{}
+	return nil
+}
+
+type feedbackRepoStruct struct{}
+
+func (r *feedbackRepoStruct) Save(ctx context.Context, f feedback.Feedback) error {
+	_ = ctx
+	_ = feedback.Feedback{}
 	return nil
 }
