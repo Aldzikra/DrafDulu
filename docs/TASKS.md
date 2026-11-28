@@ -45,8 +45,8 @@ fase/0-mvp ●─●─●─┘            \    │           \     │
 
 ### Hari 0–1 · Persiapan & Riset
 - [ ] **T0.1** Amankan domain `drafdulu.id/.com` & handle @drafdulu
-- [ ] **T0.2** Buat repo, branch `main` (diproteksi) lalu `fase/0-mvp`
-- [ ] **T0.3** `AGENTS.md` di root; dokumen lain di `docs/`; `.gitignore`
+- [x] **T0.2** Buat repo, branch `main` (diproteksi) lalu `fase/0-mvp`
+- [x] **T0.3** `AGENTS.md` di root; dokumen lain di `docs/`; `.gitignore`
 - [ ] **T1.1** `research/interview.md` + wawancara 5 mahasiswa
 - [ ] **T1.2** Wawancara 1–2 dosen
 - [ ] **T1.3** 30 contoh pesan anonim → `eval/samples.jsonl`
