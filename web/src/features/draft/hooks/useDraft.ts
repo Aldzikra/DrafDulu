@@ -35,7 +35,7 @@ export function useDraft() {
   const run = useCallback(
     async (label: string, input: string, opts: { variant?: Variant; formality?: Formality; mode?: Mode } = {}) => {
       const m = opts.mode ?? mode;
-      setTurns((t) => [...t, { label, mode: m }]);
+      setTurns((t) => [...t, { label, input, mode: m }]);
       const settle = (patch: Partial<Turn>) =>
         setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, ...patch } : x)));
       try {

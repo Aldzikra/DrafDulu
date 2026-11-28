@@ -93,7 +93,7 @@ fase/0-mvp ●─●─●─┘            \    │           \     │
 - [x] **T4.8** `InputBox` + counter (**M2**)
 - [x] **T4.9** `DraftCard`: Salin, Buat ulang, Lebih singkat, Lebih panjang (**M6, M7**)
 - [x] **T4.10** `EtikaTips` (**M5**)
-- [ ] **T4.11** `features/feedback/`: tombol 👍/👎 + opsi bagikan teks (**M8**) + test
+- [x] **T4.11** `features/feedback/`: tombol 👍/👎 + opsi bagikan teks (**M8**) + test
 - [x] **T4.12** State loading/error ramah; uji 360px
 
 ### Hari 5 · Deploy & Rilis `v0.1.0`

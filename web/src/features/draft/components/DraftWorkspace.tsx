@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Columns2, Menu, PanelLeft, Pencil, Plus } from "lucide-react";
 import { useToast } from "@/shared/ui/Toast";
+import { FeedbackBar } from "@/features/feedback/components/FeedbackBar";
 import { useDraft } from "../hooks/useDraft";
 import { modeLabel, type Mode } from "../types.ts";
 import { Composer } from "./Composer";
@@ -17,9 +18,11 @@ export function DraftWorkspace() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [canvasOpen, setCanvasOpen] = useState(false);
   const [finalAt, setFinalAt] = useState<number | null>(null);
+  const [copied, setCopied] = useState<Set<string>>(new Set()); // draft_id yang sudah disalin (metrik M8)
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const versions = turns.flatMap((t) => (t.result ? [t.result.draft] : []));
+  const lastResult = turns.findLast((t) => t.result)?.result;
   const title = turns[0]?.label ?? "Draf baru";
   const isFinal = finalAt !== null && finalAt === versions.length;
 
@@ -37,9 +40,12 @@ export function DraftWorkspace() {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const copy = (text: string) => {
+  const copy = (text: string, draftId?: string) => {
     navigator.clipboard?.writeText(text).then(
-      () => toast("Tersalin ke clipboard"),
+      () => {
+        toast("Tersalin ke clipboard");
+        if (draftId) setCopied((s) => new Set(s).add(draftId));
+      },
       () => toast("Gagal menyalin, salin manual ya"),
     );
   };
@@ -49,6 +55,7 @@ export function DraftWorkspace() {
     setCanvasOpen(false);
     setDrawerOpen(false);
     setFinalAt(null);
+    setCopied(new Set());
   };
 
   const pick = (text: string, m: Mode) => {
@@ -103,7 +110,12 @@ export function DraftWorkspace() {
 
       <main className="main">
         <header className="topbar">
-          <button type="button" className="icon-btn mobile-only" onClick={() => setDrawerOpen(true)} aria-label="Buka riwayat">
+          <button
+            type="button"
+            className="icon-btn mobile-only"
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Buka riwayat"
+          >
             <Menu size={22} aria-hidden />
           </button>
           <span className="title">{title}</span>
@@ -132,16 +144,25 @@ export function DraftWorkspace() {
                       <div key={i} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
                         <div className="bubble enter">{t.label}</div>
                         {t.result ? (
-                          <DraftCard
-                            version={++v}
-                            mode={t.mode}
-                            text={t.result.draft}
-                            tips={t.result.tips}
-                            latest={v === versions.length}
-                            busy={loading}
-                            onRevise={revise}
-                            onCopy={copy}
-                          />
+                          <>
+                            <DraftCard
+                              version={++v}
+                              mode={t.mode}
+                              text={t.result.draft}
+                              tips={t.result.tips}
+                              latest={v === versions.length}
+                              busy={loading}
+                              onRevise={revise}
+                              onCopy={(text) => copy(text, t.result!.draft_id)}
+                            />
+                            <FeedbackBar
+                              key={t.result.draft_id + i}
+                              draftId={t.result.draft_id}
+                              input={t.input}
+                              output={t.result.draft}
+                              copied={copied.has(t.result.draft_id)}
+                            />
+                          </>
                         ) : t.error ? (
                           <div className="error-box enter" role="alert">
                             {t.error}
@@ -167,7 +188,7 @@ export function DraftWorkspace() {
               final={isFinal}
               onFinal={() => setFinalAt(versions.length)}
               onClose={() => setCanvasOpen(false)}
-              onCopy={copy}
+              onCopy={(text) => copy(text, lastResult?.draft_id)}
             />
           )}
         </div>

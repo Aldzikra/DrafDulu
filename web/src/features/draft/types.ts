@@ -37,6 +37,7 @@ export interface DraftResponse {
 /** Satu giliran di thread: bubble pengguna + hasil draf (atau error). */
 export interface Turn {
   label: string;
+  input: string; // teks yang benar-benar dikirim ke API (untuk feedback "bagikan teks")
   mode: Mode;
   result?: DraftResponse;
   error?: string;

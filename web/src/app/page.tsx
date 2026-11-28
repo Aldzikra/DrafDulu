@@ -1,5 +1,5 @@
-import { DraftWorkspace } from "@/features/draft/components/DraftWorkspace";
+import { LandingPage } from "@/features/landing/components/LandingPage";
 
 export default function Home() {
-  return <DraftWorkspace />;
+  return <LandingPage />;
 }
