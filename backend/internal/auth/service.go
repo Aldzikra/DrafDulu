@@ -3,7 +3,10 @@ package auth
 import (
 	"context"
 	"errors"
+	"time"
 
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -13,7 +16,6 @@ var (
 	ErrEmailTaken         = errors.New("Email already registered")
 	ErrFullNameTaken      = errors.New("Fullname already taken")
 	ErrInvalidCredentials = errors.New("Invalid email or password")
-	ErrInactive           = errors.New("Account is inactive")
 )
 
 type Service struct {
@@ -49,4 +51,30 @@ func (s *Service) Register(ctx context.Context, req RegisterRequest) (*User, err
 	}
 
 	return user, nil
+}
+
+func (s *Service) Login(ctx context.Context, req LoginRequest) (string, *User, error) {
+	user, err := s.repo.GetUserByEmail(ctx, req.Email)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil, ErrInvalidCredentials
+	}
+	if err != nil {
+		return "", nil, err
+	}
+
+	if bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)) != nil {
+		return "", nil, err
+	}
+
+	now := time.Now()
+	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"user_id": user.Id,
+		"exp":     now.Add(24 * time.Hour).Unix(),
+		"iat":     now.Unix(),
+	}).SignedString([]byte(s.jwtSecret))
+	if err != nil {
+		return "", nil, err
+	}
+
+	return token, user, nil
 }

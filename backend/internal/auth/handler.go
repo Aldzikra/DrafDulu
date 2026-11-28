@@ -36,3 +36,22 @@ func (h *Handler) Register(c *gin.Context) {
 		c.JSON(http.StatusCreated, user)
 	}
 }
+
+func (h *Handler) Login(c *gin.Context) {
+	var req LoginRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	token, user, err := h.service.Login(c.Request.Context(), req)
+	switch {
+	case errors.Is(err, ErrInvalidCredentials):
+		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+	case err != nil:
+		log.Println("login: ", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error!"})
+	default:
+		c.JSON(http.StatusOK, gin.H{"token": token, "user": user})
+	}
+}
