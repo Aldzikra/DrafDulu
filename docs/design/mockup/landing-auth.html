@@ -1,0 +1,2323 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DrafDulu — Landing, Masuk & Daftar (mockup)</title>
+    <!--
+  REFERENSI UI UNTUK AGENT — Landing, Login, Register
+  ---------------------------------------------------
+  STATUS:
+    - LANDING (#/)  → konten = MVP communication assistant (4 mode + contoh chat). Boleh dipakai
+                      untuk landing Fase 1 (ROADMAP: landing + waitlist). Section #berikutnya
+                      menampilkan fitur akademik sebagai "Segera hadir" (PRD §12), BUKAN fitur aktif.
+    - LOGIN/REGISTER (#/login, #/register) → tampil di nav landing (Masuk, Daftar gratis).
+                      Mode tamu tetap ada ("Coba sekarang"). Endpoint auth = TODO(phase3) di bawah.
+
+  Satu file, tanpa dependensi. Router hash di mockup ini:
+    #/          → Landing     → Next: app/(marketing)/page.tsx
+    #/login     → Masuk       → Next: app/(auth)/login/page.tsx
+    #/register  → Daftar      → Next: app/(auth)/register/page.tsx
+  Setelah berhasil masuk/daftar → redirect ke workspace (app/(app)/page.tsx, lihat drafdulu-mockup.html).
+
+  Integrasi Phase 3 (TODO, belum ada di MVP):
+    POST /api/auth/register   {name,email,level,institution,password} → 201 + cookie sesi httpOnly
+    POST /api/auth/login      {email,password,remember}               → 200 + cookie sesi httpOnly
+    POST /api/auth/forgot     {email}
+    Backend Go: internal/auth/{model,dto,repository,service,handler,routes}.go (CLEAN_ARCHITECTURE.md)
+    Next middleware.ts: hanya cek ada/tidaknya cookie sesi → redirect ke /login?next=…; validasi sesi di Go.
+  Aturan:
+    - Validasi di sini hanya UX (client). Validasi otoritatif tetap di Go (dto.Validate()).
+    - Jangan simpan token di localStorage. Pakai cookie httpOnly + SameSite=Lax.
+    - data-component="…" = nama komponen React yang diharapkan.
+    - Token warna/radius/motion sama dengan drafdulu-mockup.html (:root).
+-->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f7f8fa;
+        --card: #ffffff;
+        --input: #f0f2f5;
+        --line: #e3e6ea;
+        --line-strong: #d5d9df;
+        --text: #111418;
+        --text-2: #4a525b;
+        --text-3: #69717a;
+        --ink: #111418;
+        --on-ink: #ffffff;
+        --teal: #2fd3c6;
+        --teal-text: #0b7a72;
+        --teal-bg: #e8f7f5;
+        --teal-line: #a8ddd7;
+        --teal-deep: #0b5c55;
+        --err: #b42318;
+        --err-bg: #fef3f2;
+        --r-sm: 8px;
+        --r-md: 12px;
+        --r-lg: 18px;
+        --tap: 44px;
+        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+        --font-head:
+          "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+        --font-body:
+          "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      a {
+        color: inherit;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--teal-text);
+        outline-offset: 2px;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+      }
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-head);
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+      }
+
+      /* tombol */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: var(--tap);
+        padding: 0 18px;
+        border-radius: var(--r-md);
+        border: 1px solid var(--line-strong);
+        background: var(--card);
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          transform 0.1s,
+          border-color 0.15s;
+      }
+      .btn:hover {
+        background: var(--input);
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+      .btn-ink {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--on-ink);
+        font-weight: 600;
+      }
+      .btn-ink:hover {
+        background: #2a2f36;
+      }
+      .btn-lg {
+        height: 52px;
+        padding: 0 24px;
+        font-size: 16px;
+      }
+      .btn-block {
+        width: 100%;
+      }
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      /* brand */
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        font-family: var(--font-head);
+        font-weight: 700;
+        font-size: 19px;
+      }
+      .brand b {
+        font-weight: 500;
+      }
+
+      /* route transition */
+      .view {
+        display: none;
+      }
+      .view.active {
+        display: block;
+        animation: viewIn 220ms var(--ease) both;
+      }
+      @keyframes viewIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ---------- LANDING ---------- */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(247, 248, 250, 0.85);
+        backdrop-filter: saturate(1.4) blur(10px);
+        border-bottom: 1px solid transparent;
+        transition: border-color 0.2s;
+      }
+      .nav.scrolled {
+        border-bottom-color: var(--line);
+      }
+      .nav-in {
+        height: 64px;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+      .nav-links {
+        display: flex;
+        gap: 24px;
+        margin-left: 16px;
+      }
+      .nav-links a {
+        text-decoration: none;
+        color: var(--text-2);
+        font-size: 15px;
+      }
+      .nav-links a:hover {
+        color: var(--text);
+      }
+      .nav-cta {
+        margin-left: auto;
+        display: flex;
+        gap: 8px;
+      }
+      .menu-btn {
+        display: none;
+        margin-left: auto;
+        width: var(--tap);
+        height: var(--tap);
+        border: none;
+        background: transparent;
+        border-radius: var(--r-sm);
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .mobile-menu {
+        display: none;
+        border-top: 1px solid var(--line);
+        padding: 12px 24px 20px;
+        flex-direction: column;
+        gap: 4px;
+        background: var(--bg);
+      }
+      .mobile-menu a {
+        height: var(--tap);
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        color: var(--text-2);
+      }
+      .mobile-menu .btn {
+        margin-top: 8px;
+      }
+
+      .hero {
+        padding: 72px 0 56px;
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+        gap: 56px;
+        align-items: center;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--teal-deep);
+        background: var(--teal-bg);
+        border: 1px solid var(--teal-line);
+        border-radius: 999px;
+        padding: 4px 12px;
+      }
+      .hero h1 {
+        font-size: clamp(36px, 5vw, 56px);
+        line-height: 1.05;
+        margin: 20px 0 16px;
+      }
+      .hero .lead {
+        font-size: 18px;
+        color: var(--text-2);
+        max-width: 520px;
+      }
+      .hero-cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 28px;
+      }
+      .hero-note {
+        margin-top: 14px;
+        font-size: 13px;
+        color: var(--text-3);
+      }
+
+      .preview {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: 0 24px 60px -32px rgba(17, 20, 24, 0.25);
+        overflow: hidden;
+      }
+      .pv-bar {
+        height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        color: var(--text-2);
+      }
+      .pv-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--line-strong);
+      }
+      .pv-body {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        font-size: 14px;
+      }
+      .pv-bubble {
+        align-self: flex-end;
+        background: #eaedf1;
+        border-radius: 16px;
+        padding: 8px 12px;
+        max-width: 80%;
+      }
+      .pv-meta {
+        font-size: 12px;
+        color: var(--text-2);
+      }
+      .pv-meta b {
+        color: var(--teal-text);
+      }
+      .pv-draft {
+        border: 1px solid var(--teal);
+        border-radius: 14px;
+        padding: 14px;
+        line-height: 1.6;
+        white-space: pre-line;
+      }
+      .pv-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .pv-actions span {
+        height: 30px;
+        padding: 0 10px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--r-sm);
+        display: inline-flex;
+        align-items: center;
+        font-size: 12px;
+        color: var(--text-2);
+      }
+      .typing::after {
+        content: "▍";
+        animation: blink 1s steps(1) infinite;
+        color: var(--text-3);
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .section {
+        padding: 72px 0;
+      }
+      .section-head {
+        max-width: 640px;
+        margin-bottom: 36px;
+      }
+      .section-head h2 {
+        font-size: clamp(28px, 3.4vw, 38px);
+        line-height: 1.15;
+        margin-bottom: 12px;
+      }
+      .section-head p {
+        color: var(--text-2);
+        font-size: 17px;
+      }
+      .uses {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .use {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--r-lg);
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition:
+          transform 0.2s var(--ease),
+          border-color 0.2s;
+      }
+      .use:hover {
+        transform: translateY(-3px);
+        border-color: var(--line-strong);
+      }
+      .use-ic {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--input);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .use h3 {
+        font-size: 18px;
+      }
+      .use p {
+        color: var(--text-2);
+        font-size: 15px;
+      }
+      .use code {
+        font-family: inherit;
+        font-size: 13px;
+        color: var(--text-3);
+        background: var(--input);
+        border-radius: 6px;
+        padding: 2px 6px;
+        align-self: flex-start;
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        counter-reset: s;
+      }
+      .step {
+        border-top: 2px solid var(--ink);
+        padding-top: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .step::before {
+        counter-increment: s;
+        content: "0" counter(s);
+        font-family: var(--font-head);
+        font-size: 14px;
+        color: var(--teal-text);
+        font-weight: 700;
+      }
+      .step h3 {
+        font-size: 20px;
+      }
+      .step p {
+        color: var(--text-2);
+      }
+
+      .integrity {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 36px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 32px;
+        align-items: center;
+      }
+      .integrity ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .integrity li {
+        display: flex;
+        gap: 10px;
+        color: var(--text-2);
+      }
+      .integrity li svg {
+        flex-shrink: 0;
+        margin-top: 3px;
+      }
+
+      .cta {
+        background: var(--ink);
+        color: var(--on-ink);
+        border-radius: 24px;
+        padding: 56px 32px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+      .cta h2 {
+        font-size: clamp(28px, 3.6vw, 40px);
+      }
+      .cta p {
+        color: #c9d1d9;
+      }
+      .cta .btn {
+        background: var(--on-ink);
+        color: var(--ink);
+        border-color: var(--on-ink);
+        font-weight: 600;
+      }
+      .cta .btn:hover {
+        background: #e9ecef;
+      }
+
+      .footer {
+        padding: 40px 0 48px;
+        color: var(--text-3);
+        font-size: 14px;
+      }
+      .footer-in {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px 32px;
+        border-top: 1px solid var(--line);
+        padding-top: 28px;
+      }
+      .footer-in nav {
+        display: flex;
+        gap: 20px;
+        margin-left: auto;
+      }
+      .footer-in a {
+        text-decoration: none;
+      }
+      .footer-in a:hover {
+        color: var(--text);
+      }
+
+      .uses-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .use.soon {
+        background: transparent;
+        border-style: dashed;
+        position: relative;
+      }
+      .use.soon::after {
+        content: "Segera";
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-size: 12px;
+        color: var(--text-3);
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        padding: 2px 8px;
+      }
+      .use.soon .use-ic {
+        background: var(--card);
+      }
+      .tip-mini {
+        background: var(--teal-bg);
+        border: 1px solid var(--teal-line);
+        color: var(--teal-deep);
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+      .tabs {
+        display: inline-flex;
+        gap: 2px;
+        padding: 4px;
+        background: var(--input);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        margin-bottom: 20px;
+        max-width: 100%;
+        overflow-x: auto;
+      }
+      .tabs button {
+        height: 38px;
+        padding: 0 16px;
+        border: none;
+        border-radius: 9px;
+        background: transparent;
+        color: var(--text-2);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background 0.15s,
+          color 0.15s,
+          box-shadow 0.15s;
+      }
+      .tabs button[aria-selected="true"] {
+        background: var(--card);
+        color: var(--text);
+        box-shadow: 0 1px 2px rgba(17, 20, 24, 0.08);
+      }
+      .compare {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.3fr);
+        gap: 20px;
+        align-items: start;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 28px;
+      }
+      .cmp-col {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .cmp-label {
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-3);
+      }
+      .cmp-arrow {
+        color: var(--text-3);
+        margin-top: 44px;
+      }
+      .chat-raw {
+        align-self: flex-start;
+        background: #eaedf1;
+        border-radius: 16px 16px 16px 4px;
+        padding: 10px 14px;
+        font-size: 15px;
+      }
+      .chat-out {
+        border: 1px solid var(--teal);
+        border-radius: 14px;
+        padding: 16px;
+        font-size: 15px;
+        line-height: 1.65;
+        white-space: pre-line;
+      }
+      .swap {
+        animation: viewIn 220ms var(--ease);
+      }
+      /* reveal on scroll */
+      .reveal {
+        opacity: 0;
+        transform: translateY(14px);
+        transition:
+          opacity 0.5s var(--ease),
+          transform 0.5s var(--ease);
+      }
+      .reveal.in {
+        opacity: 1;
+        transform: none;
+      }
+
+      /* ---------- AUTH ---------- */
+      .auth {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .auth-side {
+        background: var(--ink);
+        color: var(--on-ink);
+        padding: 0 48px 32px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 32px;
+      }
+      .auth-side > .brand,
+      .auth-top {
+        height: 72px;
+        flex-shrink: 0;
+      }
+      .auth-side > .brand {
+        display: flex;
+        align-self: flex-start;
+      }
+      .auth-side .brand {
+        color: var(--on-ink);
+      }
+      .auth-side h2 {
+        font-size: clamp(28px, 3vw, 38px);
+        line-height: 1.15;
+        max-width: 420px;
+      }
+      .auth-side p {
+        color: #c9d1d9;
+        max-width: 420px;
+      }
+      .auth-points {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 24px;
+      }
+      .auth-points div {
+        display: flex;
+        gap: 10px;
+        color: #e6eaee;
+        font-size: 15px;
+      }
+      .auth-side small,
+      .auth-foot {
+        font-size: 13px;
+        line-height: 20px;
+      }
+      .auth-side small {
+        color: #9aa3ad;
+      }
+      .auth-main {
+        display: flex;
+        flex-direction: column;
+        padding: 0 48px 32px;
+      }
+      .auth-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .auth-foot {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        color: var(--text-3);
+      }
+      .auth-foot a {
+        text-decoration: none;
+      }
+      .auth-foot a:hover {
+        color: var(--text);
+      }
+      .auth-top .brand {
+        visibility: hidden;
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        color: var(--text-2);
+        font-size: 14px;
+        height: var(--tap);
+      }
+      .back:hover {
+        color: var(--text);
+      }
+      .auth-form-wrap {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px 0 32px;
+      }
+      .auth-card {
+        width: 100%;
+        max-width: 400px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .auth-card h1 {
+        font-size: 30px;
+      }
+      .auth-card .sub {
+        color: var(--text-2);
+        margin-top: 6px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field label {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .field .hint {
+        font-size: 13px;
+        color: var(--text-3);
+      }
+      .control {
+        position: relative;
+      }
+      .input {
+        width: 100%;
+        height: 48px;
+        padding: 0 14px;
+        border-radius: var(--r-md);
+        border: 1px solid var(--line-strong);
+        background: var(--card);
+        font-size: 15px;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+        outline: none;
+        appearance: none;
+      }
+      .input:focus {
+        border-color: var(--ink);
+        box-shadow: 0 0 0 3px rgba(17, 20, 24, 0.07);
+      }
+      select.input {
+        padding-right: 40px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234A525B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+      }
+      .field.invalid .input {
+        border-color: var(--err);
+      }
+      .field .err {
+        display: none;
+        font-size: 13px;
+        color: var(--err);
+      }
+      .field.invalid .err {
+        display: block;
+        animation: viewIn 0.18s var(--ease);
+      }
+      .pw-toggle {
+        position: absolute;
+        right: 4px;
+        top: 2px;
+        width: var(--tap);
+        height: var(--tap);
+        border: none;
+        background: transparent;
+        border-radius: var(--r-sm);
+        color: var(--text-2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .row-between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 14px;
+      }
+      .check {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 14px;
+        color: var(--text-2);
+        cursor: pointer;
+      }
+      .check input {
+        width: 18px;
+        height: 18px;
+        margin: 2px 0 0;
+        accent-color: var(--ink);
+        flex-shrink: 0;
+      }
+      .link {
+        color: var(--text);
+        font-weight: 500;
+        text-underline-offset: 3px;
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--text-3);
+        font-size: 13px;
+      }
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--line);
+      }
+      .switch {
+        text-align: center;
+        font-size: 14px;
+        color: var(--text-2);
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .meter {
+        display: flex;
+        gap: 4px;
+        margin-top: 2px;
+      }
+      .meter span {
+        flex: 1;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--line);
+        transition: background 0.2s;
+      }
+      .meter[data-score="1"] span:nth-child(-n + 1) {
+        background: var(--err);
+      }
+      .meter[data-score="2"] span:nth-child(-n + 2) {
+        background: #b54708;
+      }
+      .meter[data-score="3"] span:nth-child(-n + 3) {
+        background: var(--teal-text);
+      }
+      .meter[data-score="4"] span {
+        background: var(--teal-deep);
+      }
+      .alert {
+        display: none;
+        gap: 10px;
+        align-items: flex-start;
+        background: var(--err-bg);
+        border: 1px solid #fecdca;
+        color: var(--err);
+        border-radius: var(--r-md);
+        padding: 10px 14px;
+        font-size: 14px;
+      }
+      .alert.show {
+        display: flex;
+        animation: viewIn 0.2s var(--ease);
+      }
+      .spinner {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        border-top-color: #fff;
+        animation: spin 0.7s linear infinite;
+        display: none;
+      }
+      .loading .spinner {
+        display: inline-block;
+      }
+      .loading .btn-label {
+        opacity: 0.7;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .legal {
+        font-size: 12px;
+        color: var(--text-3);
+        text-align: center;
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 28px;
+        transform: translate(-50%, 16px);
+        opacity: 0;
+        background: var(--ink);
+        color: var(--on-ink);
+        border-radius: 12px;
+        padding: 10px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        pointer-events: none;
+        transition:
+          opacity 0.2s var(--ease),
+          transform 0.2s var(--ease);
+        z-index: 50;
+        max-width: calc(100% - 32px);
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      /* ---------- responsive ---------- */
+      @media (max-width: 960px) {
+        .uses-4 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .hero-grid {
+          grid-template-columns: 1fr;
+          gap: 40px;
+        }
+        .uses {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .integrity {
+          grid-template-columns: 1fr;
+          padding: 28px;
+        }
+      }
+      @media (max-width: 860px) {
+        .auth {
+          grid-template-columns: 1fr;
+        }
+        .auth-side {
+          display: none;
+        }
+        .auth-top .brand {
+          visibility: visible;
+        }
+      }
+      @media (max-width: 720px) {
+        .container {
+          padding: 0 16px;
+        }
+        .nav-links,
+        .nav-cta {
+          display: none;
+        }
+        .menu-btn {
+          display: inline-flex;
+        }
+        .nav.open .mobile-menu {
+          display: flex;
+          animation: viewIn 0.2s var(--ease);
+        }
+        .hero {
+          padding: 40px 0 32px;
+        }
+        .hero .lead {
+          font-size: 16px;
+        }
+        .hero-cta .btn {
+          flex: 1 1 100%;
+        }
+        .section {
+          padding: 48px 0;
+        }
+        .uses,
+        .uses-4,
+        .steps {
+          grid-template-columns: 1fr;
+        }
+        .compare {
+          grid-template-columns: 1fr;
+          padding: 20px;
+        }
+        .cmp-arrow {
+          transform: rotate(90deg);
+          margin: 0 auto;
+        }
+        .cta {
+          padding: 40px 20px;
+        }
+        .footer-in nav {
+          margin-left: 0;
+        }
+        .auth-main {
+          padding: 0 16px 24px;
+        }
+        .auth-top {
+          height: 64px;
+        }
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 1ms !important;
+          transition-duration: 1ms !important;
+        }
+        .reveal {
+          opacity: 1;
+          transform: none;
+        }
+        html {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ikon brand dipakai ulang -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="logo" viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="15" fill="#000" />
+          <path d="M15 9 H38 L49 20 V55 H15 Z" fill="#fff" />
+          <path
+            d="M38 9 L49 20 H38 Z"
+            fill="#fff"
+            stroke="#000"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M21 48 C26 47 30 41 31.5 30 C33.5 38 37.5 45 43 48 Z"
+            fill="#000"
+          />
+          <path
+            d="M21 19 H31"
+            stroke="#000"
+            stroke-width="3.4"
+            stroke-linecap="round"
+          />
+          <path
+            d="M21 25.5 H27"
+            stroke="#000"
+            stroke-width="3.4"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="logo-inv" viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="15" fill="#fff" />
+          <path d="M15 9 H38 L49 20 V55 H15 Z" fill="#000" />
+          <path
+            d="M38 9 L49 20 H38 Z"
+            fill="#000"
+            stroke="#fff"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M21 48 C26 47 30 41 31.5 30 C33.5 38 37.5 45 43 48 Z"
+            fill="#fff"
+          />
+          <path
+            d="M21 19 H31"
+            stroke="#fff"
+            stroke-width="3.4"
+            stroke-linecap="round"
+          />
+          <path
+            d="M21 25.5 H27"
+            stroke="#fff"
+            stroke-width="3.4"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="check" viewBox="0 0 24 24">
+          <path
+            d="M5 12.5l4.5 4.5L19 7.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- =================== LANDING  (#/) =================== -->
+    <div class="view" data-view="landing" data-component="LandingPage">
+      <header class="nav" id="nav" data-component="MarketingNav">
+        <div class="container nav-in">
+          <a class="brand" href="#/" aria-label="DrafDulu, beranda"
+            ><svg width="30" height="30" aria-hidden="true">
+              <use href="#logo" /></svg
+            ><span>Draf<b>Dulu</b></span></a
+          >
+          <nav class="nav-links" aria-label="Navigasi utama">
+            <a href="#fitur" data-scroll>Mode</a>
+            <a href="#contoh" data-scroll>Contoh</a>
+            <a href="#berikutnya" data-scroll>Segera hadir</a>
+          </nav>
+          <div class="nav-cta">
+            <a class="btn" href="#/login">Masuk</a>
+            <a class="btn btn-ink" href="#/register">Daftar gratis</a>
+          </div>
+          <button
+            class="menu-btn"
+            id="menu-btn"
+            aria-label="Buka menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
+        <div class="mobile-menu" id="mobile-menu">
+          <a href="#fitur" data-scroll>Mode</a>
+          <a href="#contoh" data-scroll>Contoh</a>
+          <a href="#berikutnya" data-scroll>Segera hadir</a>
+          <a class="btn" href="#/login">Masuk</a>
+          <a class="btn btn-ink" href="#/register">Daftar gratis</a>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero" data-component="Hero">
+          <div class="container hero-grid">
+            <div>
+              <span class="eyebrow">Asisten chat untuk mahasiswa</span>
+              <h1>Tulis seadanya.<br />DrafDulu, baru kirim.</h1>
+              <p class="lead">
+                Bingung nge-chat dosen? Ketik maksudmu apa adanya, pilih untuk
+                siapa pesannya, dan DrafDulu menyusunnya jadi pesan yang sopan,
+                jelas, dan pas nadanya.
+              </p>
+              <div class="hero-cta">
+                <a class="btn btn-ink btn-lg" href="#/app" data-try
+                  >Coba sekarang, gratis</a
+                >
+                <a class="btn btn-lg" href="#contoh" data-scroll
+                  >Lihat contoh chat</a
+                >
+              </div>
+              <p class="hero-note">
+                Bisa dicoba tanpa akun.
+                <a href="#/register" class="link">Daftar</a> untuk menyimpan
+                profil dan NIM. Teks pesanmu tidak disimpan.
+              </p>
+            </div>
+
+            <div
+              class="preview"
+              aria-label="Contoh DrafDulu mengubah pesan ke dosen"
+              data-component="ProductPreview"
+            >
+              <div class="pv-bar">
+                <span class="pv-dot"></span><span class="pv-dot"></span
+                ><span class="pv-dot"></span
+                ><span style="margin-left: 8px">Mode Dosen</span>
+              </div>
+              <div class="pv-body">
+                <div class="pv-bubble">pak mau bimbingan bab 3 kapan bisa</div>
+                <span class="pv-meta"><b>v1</b> · Mode Dosen · formal</span>
+                <div class="pv-draft" id="pv-draft"></div>
+                <div class="tip-mini">
+                  Kirim di jam kerja (08.00–17.00) dan sertakan NIM.
+                </div>
+                <div class="pv-actions">
+                  <span>Lebih singkat</span><span>Lebih formal</span
+                  ><span>Salin</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="fitur" data-component="Modes">
+          <div class="container">
+            <div class="section-head reveal">
+              <h2>Satu pesan, empat nada yang pas</h2>
+              <p>
+                Pilih mode sesuai lawan bicaramu. Aturan sopan santun kampus
+                sudah tertanam, jadi kamu tinggal salin.
+              </p>
+            </div>
+            <div class="uses uses-4">
+              <article class="use reveal">
+                <span class="use-ic"
+                  ><svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M22 10L12 5 2 10l10 5 10-5z" />
+                    <path d="M6 12v5c3 2 9 2 12 0v-5" /></svg
+                ></span>
+                <h3>Mode Dosen</h3>
+                <p>
+                  Sopan dan profesional: salam, perkenalan dengan NIM, maksud
+                  yang jelas, dan penutup.
+                </p>
+                <code>“pak mau bimbingan bab 3”</code>
+              </article>
+              <article class="use reveal">
+                <span class="use-ic"
+                  ><svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <circle cx="9" cy="8" r="3" />
+                    <circle cx="17" cy="9" r="2.5" />
+                    <path
+                      d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15.5c3 0 6 1.5 6 4.5"
+                    /></svg
+                ></span>
+                <h3>Mode Mahasiswa</h3>
+                <p>
+                  Santai tapi jelas untuk teman dan grup kelompok, poin penting
+                  nggak tenggelam.
+                </p>
+                <code>“bagi tugas makalah kelompok”</code>
+              </article>
+              <article class="use reveal">
+                <span class="use-ic"
+                  ><svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"
+                    />
+                    <path d="M15 9a4 4 0 010 6M18 6a8 8 0 010 12" /></svg
+                ></span>
+                <h3>Mode Pengumuman</h3>
+                <p>
+                  Broadcast kelas yang ringkas: apa, kapan, di mana, dan apa
+                  yang harus dilakukan.
+                </p>
+                <code>“kuis pindah ke kamis jam 10”</code>
+              </article>
+              <article class="use reveal">
+                <span class="use-ic"
+                  ><svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" /></svg
+                ></span>
+                <h3>Mode Perbaiki</h3>
+                <p>
+                  Tempel pesan yang sudah kamu tulis, DrafDulu rapikan ejaan,
+                  struktur, dan nadanya.
+                </p>
+                <code>“maaf pak telat ngumpulin tugas”</code>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="section"
+          id="contoh"
+          data-component="ChatExamples"
+          style="padding-top: 24px"
+        >
+          <div class="container">
+            <div class="section-head reveal">
+              <h2>Sebelum dan sesudah DrafDulu</h2>
+              <p>Contoh nyata dari pesan yang sering bikin ragu.</p>
+            </div>
+            <div
+              class="tabs reveal"
+              role="tablist"
+              aria-label="Contoh per mode"
+            >
+              <button role="tab" aria-selected="true" data-ex="dosen">
+                Dosen
+              </button>
+              <button role="tab" aria-selected="false" data-ex="mahasiswa">
+                Mahasiswa
+              </button>
+              <button role="tab" aria-selected="false" data-ex="pengumuman">
+                Pengumuman
+              </button>
+              <button role="tab" aria-selected="false" data-ex="perbaiki">
+                Perbaiki
+              </button>
+            </div>
+            <div class="compare reveal" id="example" role="tabpanel">
+              <div class="cmp-col">
+                <span class="cmp-label">Yang kamu ketik</span>
+                <div class="chat-raw" id="ex-in"></div>
+              </div>
+              <svg
+                class="cmp-arrow"
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+              <div class="cmp-col">
+                <span class="cmp-label">Draf DrafDulu</span>
+                <div class="chat-out" id="ex-out"></div>
+                <div class="tip-mini" id="ex-tip"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="section"
+          id="cara"
+          data-component="HowItWorks"
+          style="padding-top: 24px"
+        >
+          <div class="container">
+            <div class="section-head reveal">
+              <h2>Tiga langkah, tanpa ribet</h2>
+            </div>
+            <div class="steps">
+              <div class="step reveal">
+                <h3>Pilih mode</h3>
+                <p>Dosen, Mahasiswa, Pengumuman, atau Perbaiki.</p>
+              </div>
+              <div class="step reveal">
+                <h3>Tulis seadanya</h3>
+                <p>Ketik maksudmu apa adanya.</p>
+              </div>
+              <div class="step reveal">
+                <h3>Salin &amp; kirim</h3>
+                <p>
+                  Minta lebih singkat atau lebih formal kalau perlu, lalu salin
+                  ke chat.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="section"
+          id="integritas"
+          data-component="EthicsNote"
+          style="padding-top: 24px"
+        >
+          <div class="container">
+            <div class="integrity reveal">
+              <div>
+                <h2
+                  style="
+                    font-size: clamp(26px, 3vw, 34px);
+                    line-height: 1.15;
+                    margin-bottom: 12px;
+                  "
+                >
+                  Sopan, bukan palsu
+                </h2>
+                <p style="color: var(--text-2)">
+                  DrafDulu merapikan cara kamu menyampaikan, bukan mengarang isi
+                  pesanmu.
+                </p>
+              </div>
+              <ul>
+                <li>
+                  <svg
+                    width="18"
+                    height="18"
+                    style="color: var(--teal-text)"
+                    aria-hidden="true"
+                  >
+                    <use href="#check" /></svg
+                  >Info yang belum kamu berikan ditandai [placeholder], tidak
+                  dikarang.
+                </li>
+                <li>
+                  <svg
+                    width="18"
+                    height="18"
+                    style="color: var(--teal-text)"
+                    aria-hidden="true"
+                  >
+                    <use href="#check" /></svg
+                  >Tidak membantu membuat alasan atau surat palsu.
+                </li>
+                <li>
+                  <svg
+                    width="18"
+                    height="18"
+                    style="color: var(--teal-text)"
+                    aria-hidden="true"
+                  >
+                    <use href="#check" /></svg
+                  >Teks yang kamu tulis tidak disimpan di server.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="section"
+          id="berikutnya"
+          data-component="NextDevelopment"
+          style="padding-top: 24px"
+        >
+          <div class="container">
+            <div class="section-head reveal">
+              <span class="eyebrow" style="margin-bottom: 14px"
+                >Segera hadir</span
+              >
+              <h2>Berikutnya: draf tugas sekolah &amp; kuliah</h2>
+              <p>
+                Setelah chat, DrafDulu akan membantu menyusun draf akademik.
+                Masih dalam pengembangan.
+              </p>
+            </div>
+            <div class="uses">
+              <article class="use soon reveal">
+                <span class="use-ic"
+                  ><svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 5h16M4 10h16M4 15h10M4 20h7" /></svg
+                ></span>
+                <h3>Ringkasan Materi</h3>
+                <p>
+                  Ubah catatan kuliah yang berantakan jadi poin-poin yang mudah
+                  diulang.
+                </p>
+                <code>“rangkum materi stack &amp; queue”</code>
+              </article>
+              <article class="use soon reveal">
+                <span class="use-ic"
+                  ><svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 3h9l4 4v14H6z" />
+                    <path d="M14 3v5h5M9 13h7M9 17h5" /></svg
+                ></span>
+                <h3>Esai &amp; Makalah</h3>
+                <p>
+                  Dapatkan kerangka pendahuluan, isi, dan penutup untuk kamu
+                  kembangkan sendiri.
+                </p>
+                <code>“esai media sosial dan cara belajar”</code>
+              </article>
+              <article class="use soon reveal">
+                <span class="use-ic"
+                  ><svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="4" width="18" height="12" rx="2" />
+                    <path d="M8 20h8M12 16v4" /></svg
+                ></span>
+                <h3>Catatan Presentasi</h3>
+                <p>
+                  Pecah topik jadi alur bicara per slide, lengkap dengan
+                  pembagian waktu.
+                </p>
+                <code>“presentasi energi terbarukan 5 menit”</code>
+              </article>
+              <article class="use soon reveal">
+                <span class="use-ic"
+                  ><svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"
+                    /></svg
+                ></span>
+                <h3>Laporan Praktikum</h3>
+                <p>
+                  Susun tujuan, alat dan bahan, langkah kerja, dan tempat untuk
+                  data hasilmu.
+                </p>
+                <code>“laporan praktikum bandul sederhana”</code>
+              </article>
+              <article class="use soon reveal">
+                <span class="use-ic"
+                  ><svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"
+                    /></svg
+                ></span>
+                <h3>Pertanyaan Diskusi</h3>
+                <p>
+                  Siapkan pertanyaan yang tajam untuk kelas, seminar, atau
+                  kelompok belajar.
+                </p>
+                <code>“pertanyaan diskusi etika profesi”</code>
+              </article>
+              <article class="use soon reveal">
+                <span class="use-ic"
+                  ><svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="4" width="8" height="16" rx="2" />
+                    <rect x="13" y="4" width="8" height="16" rx="2" /></svg
+                ></span>
+                <h3>Bandingkan versi</h3>
+                <p>
+                  Lihat beda v1 dan v2 berdampingan, lalu tandai versi final.
+                </p>
+                <code>Canvas v1 ↔ v2</code>
+              </article>
+            </div>
+          </div>
+        </section>
+        <section class="section" style="padding-top: 24px">
+          <div class="container">
+            <div class="cta reveal" data-component="FinalCta">
+              <h2>Chat ke dosen nggak perlu deg-degan lagi</h2>
+              <p>Gratis, tanpa akun.</p>
+              <a class="btn btn-lg" href="#/app" data-try>Coba DrafDulu</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="container footer-in">
+          <a class="brand" href="#/" style="font-size: 16px; color: var(--text)"
+            ><svg width="24" height="24" aria-hidden="true">
+              <use href="#logo" /></svg
+            ><span>Draf<b>Dulu</b></span></a
+          >
+          <span>© 2026 DrafDulu</span>
+          <nav aria-label="Tautan kaki">
+            <a href="#">Privasi</a><a href="#">Ketentuan</a
+            ><a href="#">Kontak</a>
+          </nav>
+        </div>
+      </footer>
+    </div>
+
+    <!-- =================== LOGIN  (#/login) =================== -->
+    <div class="view" data-view="login" data-component="LoginPage">
+      <div class="auth">
+        <aside class="auth-side" data-component="AuthSidePanel">
+          <a class="brand" href="#/"
+            ><svg width="30" height="30" aria-hidden="true">
+              <use href="#logo-inv" /></svg
+            ><span>Draf<b>Dulu</b></span></a
+          >
+          <div>
+            <h2>Selamat datang kembali.</h2>
+            <p style="margin-top: 12px">
+              Profil, NIM, dan riwayat drafmu tersimpan di semua perangkat.
+            </p>
+            <div class="auth-points">
+              <div>
+                <svg width="18" height="18" aria-hidden="true">
+                  <use href="#check" /></svg
+                >Riwayat draf tersinkron
+              </div>
+              <div>
+                <svg width="18" height="18" aria-hidden="true">
+                  <use href="#check" /></svg
+                >Preferensi gaya tulisan tersimpan
+              </div>
+              <div>
+                <svg width="18" height="18" aria-hidden="true">
+                  <use href="#check" /></svg
+                >Template chat favorit selalu siap
+              </div>
+            </div>
+          </div>
+          <small>Tulis seadanya. DrafDulu, baru kirim.</small>
+        </aside>
+
+        <main class="auth-main">
+          <div class="auth-top">
+            <a class="brand" href="#/"
+              ><svg width="28" height="28" aria-hidden="true">
+                <use href="#logo" /></svg
+              ><span>Draf<b>Dulu</b></span></a
+            >
+            <a class="back" href="#/"
+              ><svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M15 18l-6-6 6-6" /></svg
+              >Beranda</a
+            >
+          </div>
+          <div class="auth-form-wrap">
+            <form
+              class="auth-card"
+              id="login-form"
+              novalidate
+              data-component="LoginForm"
+            >
+              <div>
+                <h1>Masuk</h1>
+                <p class="sub">Pakai email sekolah atau kampusmu.</p>
+              </div>
+              <div class="alert" id="login-alert" role="alert"></div>
+              <div class="field" data-field="email">
+                <label for="li-email">Email</label>
+                <input
+                  class="input"
+                  id="li-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="nama@kampus.ac.id"
+                  required
+                />
+                <span class="err">Masukkan email yang valid.</span>
+              </div>
+              <div class="field" data-field="password">
+                <div class="row-between">
+                  <label for="li-pw">Kata sandi</label
+                  ><a
+                    class="link"
+                    href="#"
+                    id="forgot"
+                    style="font-weight: 400; color: var(--text-2)"
+                    >Lupa kata sandi?</a
+                  >
+                </div>
+                <div class="control">
+                  <input
+                    class="input"
+                    id="li-pw"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                    minlength="8"
+                    style="padding-right: 52px"
+                  />
+                  <button
+                    type="button"
+                    class="pw-toggle"
+                    data-toggle-pw="li-pw"
+                    aria-label="Tampilkan kata sandi"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"
+                      />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+                <span class="err">Kata sandi minimal 8 karakter.</span>
+              </div>
+              <label class="check"
+                ><input type="checkbox" name="remember" checked />Ingat saya di
+                perangkat ini</label
+              >
+              <button class="btn btn-ink btn-lg btn-block" type="submit">
+                <span class="spinner"></span
+                ><span class="btn-label">Masuk</span>
+              </button>
+              <div class="divider">atau</div>
+              <a class="btn btn-lg btn-block" href="#/" data-guest
+                >Coba tanpa akun</a
+              >
+              <p class="switch">
+                Belum punya akun?
+                <a class="link" href="#/register">Daftar gratis</a>
+              </p>
+            </form>
+          </div>
+          <footer class="auth-foot">
+            <span>© 2026 DrafDulu</span
+            ><span><a href="#">Privasi</a> · <a href="#">Ketentuan</a></span>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <!-- =================== REGISTER  (#/register) =================== -->
+    <div class="view" data-view="register" data-component="RegisterPage">
+      <div class="auth">
+        <aside class="auth-side">
+          <a class="brand" href="#/"
+            ><svg width="30" height="30" aria-hidden="true">
+              <use href="#logo-inv" /></svg
+            ><span>Draf<b>Dulu</b></span></a
+          >
+          <div>
+            <h2>Mulai menulis lebih rapi.</h2>
+            <p style="margin-top: 12px">
+              Satu akun untuk semua drafmu: ke dosen, teman, dan kelas.
+            </p>
+            <div class="auth-points">
+              <div>
+                <svg width="18" height="18" aria-hidden="true">
+                  <use href="#check" /></svg
+                >Gratis untuk pelajar &amp; mahasiswa
+              </div>
+              <div>
+                <svg width="18" height="18" aria-hidden="true">
+                  <use href="#check" /></svg
+                >Nama &amp; NIM terisi otomatis
+              </div>
+              <div>
+                <svg width="18" height="18" aria-hidden="true">
+                  <use href="#check" /></svg
+                >Akses awal fitur draf akademik
+              </div>
+            </div>
+          </div>
+          <small>Kamu bisa menghapus akun dan seluruh draf kapan saja.</small>
+        </aside>
+
+        <main class="auth-main">
+          <div class="auth-top">
+            <a class="brand" href="#/"
+              ><svg width="28" height="28" aria-hidden="true">
+                <use href="#logo" /></svg
+              ><span>Draf<b>Dulu</b></span></a
+            >
+            <a class="back" href="#/"
+              ><svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M15 18l-6-6 6-6" /></svg
+              >Beranda</a
+            >
+          </div>
+          <div class="auth-form-wrap">
+            <form
+              class="auth-card"
+              id="register-form"
+              novalidate
+              data-component="RegisterForm"
+            >
+              <div>
+                <h1>Buat akun</h1>
+                <p class="sub">Kurang dari satu menit.</p>
+              </div>
+              <div class="alert" id="register-alert" role="alert"></div>
+              <div class="field" data-field="name">
+                <label for="rg-name">Nama lengkap</label>
+                <input
+                  class="input"
+                  id="rg-name"
+                  name="name"
+                  autocomplete="name"
+                  required
+                />
+                <span class="err">Nama wajib diisi.</span>
+              </div>
+              <div class="field" data-field="email">
+                <label for="rg-email">Email</label>
+                <input
+                  class="input"
+                  id="rg-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="nama@kampus.ac.id"
+                  required
+                />
+                <span class="err">Masukkan email yang valid.</span>
+              </div>
+              <div class="grid-2">
+                <div class="field" data-field="level">
+                  <label for="rg-level">Jenjang</label>
+                  <select class="input" id="rg-level" name="level" required>
+                    <option value="">Pilih…</option>
+                    <option>SMA / SMK / MA</option>
+                    <option>Mahasiswa D3 / D4</option>
+                    <option>Mahasiswa S1</option>
+                    <option>Pascasarjana</option>
+                  </select>
+                  <span class="err">Pilih jenjangmu.</span>
+                </div>
+                <div class="field">
+                  <label for="rg-inst"
+                    >Sekolah / kampus
+                    <span style="color: var(--text-3); font-weight: 400"
+                      >(opsional)</span
+                    ></label
+                  >
+                  <input
+                    class="input"
+                    id="rg-inst"
+                    name="institution"
+                    autocomplete="organization"
+                  />
+                </div>
+              </div>
+              <div class="field" data-field="password">
+                <label for="rg-pw">Kata sandi</label>
+                <div class="control">
+                  <input
+                    class="input"
+                    id="rg-pw"
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    required
+                    minlength="8"
+                    style="padding-right: 52px"
+                    aria-describedby="pw-hint"
+                  />
+                  <button
+                    type="button"
+                    class="pw-toggle"
+                    data-toggle-pw="rg-pw"
+                    aria-label="Tampilkan kata sandi"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"
+                      />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+                <div
+                  class="meter"
+                  id="pw-meter"
+                  data-score="0"
+                  aria-hidden="true"
+                >
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <span class="hint" id="pw-hint"
+                  >Minimal 8 karakter, campur huruf dan angka.</span
+                >
+                <span class="err"
+                  >Kata sandi minimal 8 karakter dan mengandung angka.</span
+                >
+              </div>
+              <div class="field" data-field="terms">
+                <label class="check"
+                  ><input
+                    type="checkbox"
+                    id="rg-terms"
+                    name="terms"
+                    required
+                  />Saya setuju dengan Ketentuan &amp; Kebijakan Privasi, dan
+                  memakai DrafDulu sesuai aturan akademik sekolah/kampus
+                  saya.</label
+                >
+                <span class="err">Centang persetujuan untuk melanjutkan.</span>
+              </div>
+              <button class="btn btn-ink btn-lg btn-block" type="submit">
+                <span class="spinner"></span
+                ><span class="btn-label">Buat akun</span>
+              </button>
+              <p class="switch">
+                Sudah punya akun? <a class="link" href="#/login">Masuk</a>
+              </p>
+              <p class="legal">
+                Dengan mendaftar, kamu akan menerima email verifikasi.
+              </p>
+            </form>
+          </div>
+          <footer class="auth-foot">
+            <span>© 2026 DrafDulu</span
+            ><span><a href="#">Privasi</a> · <a href="#">Ketentuan</a></span>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      /* Mockup only: router hash, validasi UX, animasi. Semua panggilan API ditandai TODO(phase3). */
+      const $ = (s, r = document) => r.querySelector(s);
+      const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+      /* ---------- router ---------- */
+      const ROUTES = {
+        "/": "landing",
+        "/login": "login",
+        "/register": "register",
+      };
+      const TITLES = {
+        landing: "DrafDulu — Biar chatmu nggak salah nada",
+        login: "Masuk · DrafDulu",
+        register: "Daftar · DrafDulu",
+      };
+      function route() {
+        const path = location.hash.replace(/^#/, "").split("?")[0] || "/";
+        if (!ROUTES[path]) return; // anchor in-page (#fitur) ditangani data-scroll
+        const view = ROUTES[path];
+        $$(".view").forEach((v) =>
+          v.classList.toggle("active", v.dataset.view === view),
+        );
+        document.title = TITLES[view];
+        window.scrollTo(0, 0);
+        closeMenu();
+        if (view === "landing") {
+          observeReveal();
+          typePreview();
+        }
+        if (view !== "landing")
+          setTimeout(
+            () => $(".view.active input")?.focus({ preventScroll: true }),
+            240,
+          );
+      }
+      addEventListener("hashchange", route);
+
+      /* in-page anchors tanpa merusak router */
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest("[data-scroll]");
+        if (!a) return;
+        e.preventDefault();
+        closeMenu();
+        $(a.getAttribute("href"))?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
+
+      /* ---------- nav ---------- */
+      const nav = $("#nav"),
+        menuBtn = $("#menu-btn");
+      function closeMenu() {
+        nav.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+      }
+      menuBtn.addEventListener("click", () => {
+        const open = !nav.classList.contains("open");
+        nav.classList.toggle("open", open);
+        menuBtn.setAttribute("aria-expanded", String(open));
+      });
+      addEventListener(
+        "scroll",
+        () => nav.classList.toggle("scrolled", scrollY > 8),
+        { passive: true },
+      );
+      addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+      });
+
+      /* ---------- reveal on scroll ---------- */
+      let io;
+      function observeReveal() {
+        io?.disconnect();
+        io = new IntersectionObserver(
+          (es) =>
+            es.forEach((x) => {
+              if (x.isIntersecting) {
+                x.target.classList.add("in");
+                io.unobserve(x.target);
+              }
+            }),
+          { threshold: 0.12 },
+        );
+        $$(".reveal").forEach((el, i) => {
+          el.style.transitionDelay = (i % 3) * 60 + "ms";
+          io.observe(el);
+        });
+      }
+
+      /* ---------- preview typing ---------- */
+      const PREVIEW =
+        "Selamat pagi, Pak [nama dosen].\nMohon maaf mengganggu waktunya. Saya [nama], NIM [NIM], mahasiswa bimbingan Bapak.\nIzin mengajukan bimbingan Bab 3 skripsi saya. Kapan Bapak berkenan minggu ini?\nTerima kasih, Pak.";
+      let typing;
+      function typePreview() {
+        const el = $("#pv-draft");
+        clearInterval(typing);
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          el.textContent = PREVIEW;
+          return;
+        }
+        let i = 0;
+        el.textContent = "";
+        el.classList.add("typing");
+        typing = setInterval(() => {
+          el.textContent = PREVIEW.slice(0, ++i);
+          if (i >= PREVIEW.length) {
+            clearInterval(typing);
+            el.classList.remove("typing");
+          }
+        }, 22);
+      }
+
+      /* ---------- contoh chat per mode ---------- */
+      const EXAMPLES = {
+        dosen: {
+          in: "pak mau bimbingan bab 3 kapan bisa",
+          out: "Selamat pagi, Pak [nama dosen].\nMohon maaf mengganggu waktunya. Saya [nama], NIM [NIM], mahasiswa bimbingan Bapak.\nSaya bermaksud mengajukan bimbingan Bab 3 skripsi. Apakah Bapak berkenan meluangkan waktu minggu ini? Saya menyesuaikan jadwal Bapak.\nTerima kasih, Pak.",
+          tip: "Kirim di jam kerja (08.00–17.00).",
+        },
+        mahasiswa: {
+          in: "guys makalah kita bagi aja ya aku bab 1 sisanya terserah deadline jumat",
+          out: "Halo semua! Biar makalah kelar sebelum deadline Jumat, aku usul pembagiannya begini:\n• Bab 1: aku\n• Bab 2: [nama]\n• Bab 3: [nama]\n• Penutup & daftar pustaka: [nama]\nKalau ada yang mau tukar, kabari sebelum Rabu malam ya.",
+          tip: "Tanggal dan nama yang belum ada ditandai [placeholder].",
+        },
+        pengumuman: {
+          in: "kuis pbo pindah ke kamis jam 10 di lab 2 bawa laptop",
+          out: "*PENGUMUMAN KUIS PBO*\nKuis dipindah ke:\n📅 Kamis, [tanggal]\n🕙 10.00 WIB\n📍 Lab 2\nWajib membawa laptop.\nMohon diteruskan ke teman yang belum tahu. Terima kasih!",
+          tip: "Format tebal dan baris pendek agar mudah dibaca di grup.",
+        },
+        perbaiki: {
+          in: "maaf pak sy telat ngumpulin tugas soalnya kemarin laptop sy rusak, apa msh bs dikumpulin",
+          out: "Selamat siang, Pak [nama dosen]. Mohon maaf, saya [nama] ([NIM]) terlambat mengumpulkan tugas karena laptop saya rusak kemarin.\nApakah saya masih diperkenankan mengumpulkan tugas tersebut? Terima kasih atas pengertiannya, Pak.",
+          tip: "Alasan tetap milikmu: DrafDulu hanya merapikan, tidak mengarang.",
+        },
+      };
+      function showExample(k) {
+        const e = EXAMPLES[k];
+        $$(".tabs button").forEach((b) =>
+          b.setAttribute("aria-selected", String(b.dataset.ex === k)),
+        );
+        ["ex-in", "ex-out", "ex-tip"].forEach((id) => {
+          const el = $("#" + id);
+          el.classList.remove("swap");
+          void el.offsetWidth;
+          el.classList.add("swap");
+        });
+        $("#ex-in").textContent = e.in;
+        $("#ex-out").textContent = e.out;
+        $("#ex-tip").textContent = e.tip;
+      }
+      $$(".tabs button").forEach((b) =>
+        b.addEventListener("click", () => showExample(b.dataset.ex)),
+      );
+      showExample("dosen");
+      $$("[data-try]").forEach((a) =>
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          toast("Membuka workspace… (MVP: app/(app)/page.tsx)");
+        }),
+      );
+
+      /* ---------- forms ---------- */
+      const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      function setInvalid(form, name, bad) {
+        const f = $(`[data-field="${name}"]`, form);
+        if (!f) return;
+        f.classList.toggle("invalid", bad);
+        $("input,select", f)?.setAttribute("aria-invalid", String(bad));
+      }
+      function pwScore(v) {
+        let s = 0;
+        if (v.length >= 8) s++;
+        if (/\d/.test(v) && /[a-zA-Z]/.test(v)) s++;
+        if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++;
+        if (v.length >= 12 || /[^a-zA-Z0-9]/.test(v)) s++;
+        return v ? Math.max(1, s) : 0;
+      }
+      function toast(msg) {
+        const t = $("#toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toast.t);
+        toast.t = setTimeout(() => t.classList.remove("show"), 1800);
+      }
+      function busy(form, on) {
+        const b = $("button[type=submit]", form);
+        b.disabled = on;
+        b.classList.toggle("loading", on);
+      }
+
+      $$("[data-toggle-pw]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const i = document.getElementById(b.dataset.togglePw);
+          const show = i.type === "password";
+          i.type = show ? "text" : "password";
+          b.setAttribute(
+            "aria-label",
+            show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi",
+          );
+        }),
+      );
+      $("#rg-pw").addEventListener("input", (e) => {
+        $("#pw-meter").dataset.score = pwScore(e.target.value);
+      });
+      $$("form input, form select").forEach((el) =>
+        el.addEventListener("input", () =>
+          el.closest(".field")?.classList.remove("invalid"),
+        ),
+      );
+
+      $("#login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const form = e.target,
+          d = Object.fromEntries(new FormData(form));
+        const badEmail = !EMAIL.test(d.email || ""),
+          badPw = (d.password || "").length < 8;
+        setInvalid(form, "email", badEmail);
+        setInvalid(form, "password", badPw);
+        $("#login-alert").classList.remove("show");
+        if (badEmail || badPw) return $(".invalid input", form)?.focus();
+        busy(form, true);
+        // TODO(phase3): const res = await fetch('/api/auth/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:d.email, password:d.password, remember: !!d.remember}), credentials:'include'});
+        //               401 → tampilkan #login-alert; 200 → router.replace(next ?? '/app')
+        await new Promise((r) => setTimeout(r, 900));
+        busy(form, false);
+        if (d.email.startsWith("salah")) {
+          const a = $("#login-alert");
+          a.textContent = "Email atau kata sandi salah. Coba lagi.";
+          a.classList.add("show");
+          return;
+        }
+        toast("Berhasil masuk. Membuka workspace…");
+        // mockup: arahkan ke drafdulu-mockup.html (workspace)
+      });
+
+      $("#register-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const form = e.target,
+          d = Object.fromEntries(new FormData(form));
+        const checks = {
+          name: !(d.name || "").trim(),
+          email: !EMAIL.test(d.email || ""),
+          level: !d.level,
+          password: (d.password || "").length < 8 || !/\d/.test(d.password),
+          terms: !$("#rg-terms").checked,
+        };
+        Object.entries(checks).forEach(([k, bad]) => setInvalid(form, k, bad));
+        if (Object.values(checks).some(Boolean))
+          return $(".invalid input, .invalid select", form)?.focus();
+        busy(form, true);
+        // TODO(phase3): POST /api/auth/register {name,email,level,institution,password}
+        //               409 → "Email sudah terdaftar" di #register-alert; 201 → kirim email verifikasi, lalu ke /app/onboarding
+        await new Promise((r) => setTimeout(r, 1000));
+        busy(form, false);
+        toast("Akun dibuat. Cek email untuk verifikasi.");
+      });
+
+      $("#forgot").addEventListener("click", (e) => {
+        e.preventDefault();
+        // TODO(phase3): halaman /forgot-password → POST /api/auth/forgot
+        toast("Tautan reset akan dikirim ke emailmu (Phase 3).");
+      });
+      $$("[data-guest]").forEach((a) =>
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          toast("Mode tamu: riwayat disimpan di perangkat ini saja.");
+        }),
+      );
+
+      route();
+    </script>
+  </body>
+</html>
