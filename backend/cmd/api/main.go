@@ -20,6 +20,9 @@ func main() {
 
 	router := gin.New()
 	router.Use(gin.Recovery())
+	router.GET("/healthz", func(c *gin.Context) {
+		c.String(http.StatusOK, "ok")
+	})
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
