@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -13,6 +14,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"drafdulu/backend/config"
+	"drafdulu/backend/pkg/middleware"
 )
 
 func main() {
@@ -20,6 +22,10 @@ func main() {
 
 	router := gin.New()
 	router.Use(gin.Recovery())
+	router.Use(middleware.Logging(slog.Default()))
+	router.Use(middleware.CORS(cfg.AllowedOrigin))
+	router.Use(middleware.BodyLimit(middleware.DefaultMaxBodyBytes))
+	router.Use(middleware.NewRateLimit(30, time.Hour))
 	router.GET("/healthz", func(c *gin.Context) {
 		c.String(http.StatusOK, "ok")
 	})
