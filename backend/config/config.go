@@ -7,6 +7,8 @@ type Config struct {
 	Port          string
 	DatabaseURL   string
 	LLMAPIKey     string
+	LLMBaseURL    string
+	LLMModel      string
 	AllowedOrigin string
 }
 
@@ -17,6 +19,8 @@ func Load() Config {
 		Port:          getenv("PORT", "8080"),
 		DatabaseURL:   os.Getenv("DATABASE_URL"),
 		LLMAPIKey:     os.Getenv("LLM_API_KEY"),
+		LLMBaseURL:    getenv("LLM_BASE_URL", "https://api.openai.com/v1"),
+		LLMModel:      getenv("LLM_MODEL", "gpt-4o-mini"),
 		AllowedOrigin: getenv("ALLOWED_ORIGIN", "http://localhost:3000"),
 	}
 }

@@ -60,7 +60,7 @@ fase/0-mvp ●─●─●─┘            \    │           \     │
 - [x] **T2.4** `pkg/database` (pgx pool)
 - [x] **T2.5** `pkg/middleware`: CORS, rate limit 30/jam/IP (**M9**), body ≤8 KB, logging tanpa isi teks
 - [x] **T2.6** `pkg/response` helper JSON
-- [ ] **T2.7** `pkg/llm` client + timeout 15 dtk + 1x retry (+ `client_test.go` dengan `httptest`)
+- [x] **T2.7** `pkg/llm` client + timeout 15 dtk + 1x retry (+ `client_test.go` dengan `httptest`)
 
 **Fitur draft → `internal/draft/`**
 - [ ] **T3.1** Prompt `backend/prompts/{dosen,mahasiswa,pengumuman,perbaiki}.md`
