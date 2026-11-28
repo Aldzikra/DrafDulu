@@ -13,4 +13,4 @@ lint:
 	go vet ./...
 
 check-tidy:
-	@! find . -name '*.go' | grep -E '/(test|tests|scratch|tmp)/|/(test[0-9]*|debug|coba|temp)\.go$$|_test_v[0-9]' || (echo "File test/scratch tidak rapi!" && exit 1)
+	@! find . -name '*.go' | grep -E '/(tests|testing|scratch|tmp)/|/(test[0-9]*|debug|coba|temp)\.go$$|_test_v[0-9]' || (echo "File test/scratch tidak rapi!" && exit 1)

@@ -1,4 +1,4 @@
-package middleware
+package middleware_test
 
 import (
 	"net/http"
@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
+
+	"drafdulu/backend/pkg/middleware"
 )
 
 func TestCORS(t *testing.T) {
@@ -26,7 +28,7 @@ func TestCORS(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			r := gin.New()
-			r.Use(CORS("http://localhost:3000"))
+			r.Use(middleware.CORS("http://localhost:3000"))
 			r.POST("/api/draft", func(c *gin.Context) {
 				c.Status(http.StatusOK)
 			})

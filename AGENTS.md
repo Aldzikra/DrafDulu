@@ -43,8 +43,8 @@ Env frontend (`web/.env.local`): `API_ORIGIN=http://localhost:8080` (dipakai rew
 Ikuti `docs/CLEAN_ARCHITECTURE.md`. Ringkasnya:
 - Backend **per fitur**: `internal/<fitur>/` berisi `model.go`, `dto.go`, `repository.go`, `service.go`, `handler.go`, `routes.go`. Alur: routes → handler → service → repository.
 - Util lintas fitur tanpa logika bisnis di `pkg/` (llm, database, middleware, response). Entry point `cmd/api/main.go`.
-- Test Go **selalu** di folder fitur, sebelah file yang diuji (`service.go` → `service_test.go`); fake di satu `mock_test.go` per fitur. Test frontend di `features/<fitur>/__tests__/`.
-- **Dilarang** membuat file test/scratch asal (`test1.go`, `coba.go`, `debug.go`, folder `tests/`) atau file di root. Eksperimen hanya di `.scratch/` dan hapus sebelum selesai.
+- Test Go di subfolder `test/` dalam folder fitur/paket (`internal/draft/service.go` → `internal/draft/test/service_test.go`) dengan paket `<fitur>_test`; fake di satu `test/mock_test.go` per fitur. Test frontend di `features/<fitur>/__tests__/`.
+- **Dilarang** membuat file test/scratch asal (`test1.go`, `coba.go`, `debug.go`, folder `tests/`/`testing/`) atau file di root. Eksperimen hanya di `.scratch/` dan hapus sebelum selesai.
 - Jalankan checklist §7 di CLEAN_ARCHITECTURE.md sebelum menyatakan selesai.
 
 > Catatan: struktur folder di `ARCHITECTURE.md` §2 versi awal; jika berbeda, **CLEAN_ARCHITECTURE.md yang berlaku**.

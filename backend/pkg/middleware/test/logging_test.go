@@ -1,4 +1,4 @@
-package middleware
+package middleware_test
 
 import (
 	"bytes"
@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
+
+	"drafdulu/backend/pkg/middleware"
 )
 
 func TestLoggingTidakMencatatIsiTeks(t *testing.T) {
@@ -18,7 +20,7 @@ func TestLoggingTidakMencatatIsiTeks(t *testing.T) {
 	logger := slog.New(slog.NewJSONHandler(&buf, nil))
 
 	r := gin.New()
-	r.Use(Logging(logger))
+	r.Use(middleware.Logging(logger))
 	r.POST("/api/draft", func(c *gin.Context) {
 		c.Status(http.StatusOK)
 	})
