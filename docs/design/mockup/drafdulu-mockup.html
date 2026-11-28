@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DrafDulu — Mockup Interaktif (referensi agent)</title>
+<!--
+  REFERENSI UI UNTUK AGENT
+  ------------------------
+  File ini adalah sumber kebenaran visual & interaksi untuk frontend Next.js DrafDulu.
+  - Satu file, tanpa dependensi. Buka langsung di browser.
+  - Responsif: desktop (>= 768px) = sidebar tetap + canvas panel kanan;
+               mobile  (<  768px) = drawer riwayat + bottom sheet perbandingan.
+  - Setiap blok punya data-component="NamaKomponen" → nama komponen React yang diharapkan
+    di web/src/features/<fitur>/components/ (lihat docs/CLEAN_ARCHITECTURE.md §3).
+  - Token warna/radius/motion ada di :root. Pakai nilai yang SAMA di Tailwind config.
+  - Data di sini dummy. Di aplikasi asli, draf datang dari POST /api/draft.
+  - Logo & ikon final: docs/design/logo/*, docs/design/icon/*.
+  PHASE 2 (revisi review): sidebar toggle tetap di satu posisi (tidak melompat), header sidebar &
+  topbar sama tinggi (56px) dengan garis sejajar; tanpa WhatsApp; chip "Lebih panjang" (variant
+  `longer`); pemilih mode = segmented control (bukan pill); copy & contoh khusus pelajar/mahasiswa.
+  PHASE 3 (belum dibangun, lihat docs/ARCHITECTURE.md §11): titik integrasi ditandai `PHASE3:`.
+-->
+<style>
+:root{
+  /* warna — tema Orca Cerah (default) */
+  --bg:#F7F8FA; --sidebar:#F2F4F7; --card:#FFFFFF; --input:#F0F2F5;
+  --line:#E3E6EA; --line-strong:#D5D9DF;
+  --text:#111418; --text-2:#4A525B; --text-3:#69717A;
+  --ink:#111418; --on-ink:#FFFFFF;
+  --teal:#2FD3C6; --teal-text:#0B7A72; --teal-bg:#E8F7F5; --teal-line:#A8DDD7; --teal-deep:#0B5C55;
+  --del-bg:#FBE3E5; --del-text:#9B1C2A; --add-bg:#D3F3EF;
+  --bubble:#EAEDF1; --scrim:rgba(17,20,24,.35);
+  /* bentuk */
+  --r-sm:10px; --r-md:14px; --r-lg:18px; --r-xl:22px; --tap:44px;
+  /* motion */
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --t-draft:180ms; --t-sidebar:240ms; --t-canvas:260ms; --t-toast:1600ms;
+  --font-head:"Space Grotesk", Inter, system-ui, sans-serif;
+  --font-body:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--teal-text);outline-offset:2px}
+
+/* ---------- layout ---------- */
+.app{position:relative;display:flex;height:100vh;overflow:hidden}
+/* Toggle sidebar SATU elemen di posisi tetap → tidak melompat saat buka/tutup */
+.side-toggle{position:absolute;top:6px;left:8px;z-index:5}
+.sidebar{width:260px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--line);
+  padding:0 12px 14px;display:flex;flex-direction:column;gap:6px;
+  transition:margin-left var(--t-sidebar) var(--ease)}
+.app.side-closed .sidebar{margin-left:-260px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:56px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);transition:padding-left var(--t-sidebar) var(--ease)}
+.app.side-closed .topbar{padding-left:60px}
+.topbar .title{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.body{flex:1;display:flex;min-height:0}
+.thread-col{flex:1;min-width:0;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;padding:32px 20px}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+
+/* ---------- komponen ---------- */
+/* Header sidebar = tinggi & garis bawah sama dengan .topbar (56px) */
+.brand{height:56px;flex-shrink:0;margin:0 -12px 8px;padding:0 12px 0 60px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:700;font-size:17px;white-space:nowrap}
+.brand b{font-weight:500}
+.icon-btn{width:var(--tap);height:var(--tap);border:none;background:transparent;border-radius:var(--r-sm);color:var(--text-2);display:inline-flex;align-items:center;justify-content:center}
+.icon-btn:hover{background:var(--input)}
+.btn{height:var(--tap);padding:0 14px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--card);font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--text)}
+.btn-ink{background:var(--ink);color:var(--on-ink);border-color:var(--ink);font-weight:600}
+.btn-teal{background:var(--teal);color:#06201E;border-color:var(--teal);font-weight:600}
+.hist-label{margin:14px 8px 4px;font-size:12px;color:var(--text-3)}
+.hist-item{height:40px;padding:0 12px;border:none;border-radius:var(--r-sm);background:transparent;text-align:left;color:var(--text-2);font-size:14px;display:flex;align-items:center;gap:8px}
+.hist-item:hover,.hist-item.active{background:var(--bubble);color:var(--text)}
+.badge{margin-left:auto;font-size:11px;color:var(--teal-text);border:1px solid var(--teal-line);border-radius:6px;padding:1px 6px}
+.mode-tag{font-size:12px;color:var(--text-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+
+.hero{padding-top:10vh;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center}
+.hero h1{margin:0;font-family:var(--font-head);font-size:34px;letter-spacing:-.02em}
+.hero p{margin:-14px 0 0;color:var(--text-2)}
+.suggest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.suggest button{text-align:left;padding:16px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--card);line-height:1.45;font-size:14px;transition:border-color .15s,transform .15s}
+.suggest button:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.suggest span{color:var(--text-2)}
+
+.bubble{align-self:flex-end;max-width:75%;background:var(--bubble);border-radius:18px;padding:10px 14px}
+.draft{display:flex;flex-direction:column;gap:10px}
+.draft-meta{font-size:12px;color:var(--text-2)}
+.draft-meta b{color:var(--teal-text)}
+.draft-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 18px;line-height:1.65;white-space:pre-line}
+.draft.latest .draft-card{border-color:var(--teal)}
+.tip{display:flex;gap:10px;background:var(--teal-bg);border:1px solid var(--teal-line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--teal-deep)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);font-size:13px}
+.chip:hover{background:var(--input)}
+.skeleton{height:120px;border-radius:var(--r-lg);background:linear-gradient(90deg,var(--input),var(--card),var(--input));background-size:200% 100%;animation:shimmer 1.1s linear infinite}
+
+.composer-area{padding:10px 20px 18px}
+.composer-area .wrap{gap:10px}
+/* Segmented control bersudut tegas (bukan pill) */
+.modes{align-self:flex-start;max-width:100%;display:inline-flex;gap:2px;padding:3px;background:var(--input);border:1px solid var(--line);border-radius:var(--r-sm);overflow-x:auto;scrollbar-width:none}
+.mode{flex-shrink:0;height:30px;padding:0 12px;border:none;border-radius:7px;background:transparent;color:var(--text-2);font-size:13px;font-weight:500;transition:background .15s,color .15s,box-shadow .15s}
+.mode:hover{color:var(--text)}
+.mode[aria-pressed="true"]{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(17,20,24,.08),0 0 0 1px var(--line)}
+.composer{display:flex;align-items:flex-end;gap:10px;background:var(--card);border:1px solid var(--line-strong);border-radius:var(--r-xl);padding:8px 8px 8px 18px;transition:border-color .15s,box-shadow .15s}
+.composer:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(17,20,24,.06)}
+.composer textarea{flex:1;resize:none;border:none;outline:none;background:transparent;line-height:1.5;padding:9px 0;max-height:160px}
+.send{width:var(--tap);height:var(--tap);border-radius:var(--r-md);border:none;background:var(--ink);color:var(--on-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .15s,transform .1s}
+.send:disabled{opacity:.35;cursor:default}
+.send:active:not(:disabled){transform:scale(.94)}
+.disclaimer{margin:0;text-align:center;font-size:12px;color:var(--text-3)}
+
+.canvas{width:min(46%,560px);flex-shrink:0;border-left:1px solid var(--line);background:var(--sidebar);padding:20px;display:flex;flex-direction:column;gap:16px;overflow-y:auto}
+.canvas-head{display:flex;align-items:center;gap:10px}
+.canvas-head strong{font-family:var(--font-head);font-size:16px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cmp-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;font-size:14px;line-height:1.6;color:var(--text-2)}
+.cmp-card.v2{border-color:var(--teal);color:var(--text)}
+.cmp-card small{display:block;margin-bottom:6px;font-size:12px;color:var(--text-3)}
+.cmp-card.v2 small{color:var(--teal-text)}
+.del{background:var(--del-bg);color:var(--del-text);text-decoration:line-through}
+.add{background:var(--add-bg);color:var(--teal-deep)}
+.final-box{background:var(--teal-bg);border:1px solid var(--teal-line);border-radius:var(--r-md);padding:14px;display:flex;flex-direction:column;gap:10px}
+.final-box p{margin:0;font-weight:600;color:var(--teal-deep)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+
+.scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--t-sidebar) var(--ease);z-index:20}
+.scrim.show{opacity:1;pointer-events:auto}
+.grabber{display:none;align-self:center;width:40px;height:4px;border-radius:2px;background:var(--line-strong)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:var(--on-ink);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease);z-index:40}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- motion ---------- */
+.enter{animation:enter var(--t-draft) var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.canvas.enter-right{animation:enterRight var(--t-canvas) var(--ease) both}
+@keyframes enterRight{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes shimmer{to{background-position:-200% 0}}
+.hidden{display:none!important}
+
+/* ---------- mobile < 768px ---------- */
+@media (max-width:767px){
+  .brand{padding-left:16px}
+  .modes{align-self:stretch}
+  .mode{flex:1;padding:0 8px}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:300px;z-index:30;margin-left:0;transform:translateX(-100%);transition:transform var(--t-sidebar) var(--ease)}
+  .app.drawer-open .sidebar{transform:none}
+  .app.side-closed .sidebar{margin-left:0}
+  .topbar,.app.side-closed .topbar{padding:0 6px}
+  .desktop-only{display:none!important}
+  .scroll{padding:20px 16px}
+  .hero{padding-top:48px}
+  .hero h1{font-size:26px}
+  .suggest{grid-template-columns:1fr}
+  .bubble{max-width:85%}
+  .chips{flex-wrap:nowrap;overflow-x:auto}
+  .chip{flex-shrink:0}
+  .composer-area{padding:8px 12px 16px;border-top:1px solid var(--line);background:var(--bg)}
+  .composer{padding:6px 6px 6px 16px;align-items:center}
+  .disclaimer{display:none}
+  .canvas{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:82vh;border:none;border-radius:20px 20px 0 0;background:var(--card);padding:10px 16px 20px;z-index:30;transform:translateY(100%);transition:transform var(--t-canvas) var(--ease)}
+  .canvas.enter-right{animation:none}
+  .canvas.open{transform:none}
+  .cmp{grid-template-columns:1fr}
+  .grabber{display:block}
+}
+@media (min-width:768px){ .mobile-only{display:none!important} }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:100ms!important;transition-duration:100ms!important}
+  .enter,.canvas.enter-right{animation-name:fadeOnly!important}
+  @keyframes fadeOnly{from{opacity:0}to{opacity:1}}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- Sidebar riwayat: desktop = kolom yang bisa dilipat; mobile = drawer -->
+  <nav class="sidebar" id="sidebar" data-component="HistorySidebar" aria-label="Riwayat draf">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#000"/><path d="M15 9 H38 L49 20 V55 H15 Z" fill="#fff"/><path d="M38 9 L49 20 H38 Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 48 C26 47 30 41 31.5 30 C33.5 38 37.5 45 43 48 Z" fill="#000"/><path d="M21 19 H31" stroke="#000" stroke-width="3.6" stroke-linecap="round"/></svg>
+      <span>Draf<b>Dulu</b></span>
+    </div>
+    <button class="btn" style="justify-content:flex-start" data-action="new">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Draf baru
+    </button>
+    <!-- PHASE3: riwayat tersinkron per akun (GET /api/history). MVP: hanya sesi ini, di memori. -->
+    <p class="hist-label">Hari ini</p>
+    <button class="hist-item" id="hist-current" data-action="open-thread">Bimbingan Bab 3 skripsi</button>
+    <button class="hist-item">Umumkan kuis Basis Data</button>
+    <p class="hist-label">7 hari terakhir</p>
+    <button class="hist-item">Tanya laporan praktikum <span class="badge">Final</span></button>
+    <button class="hist-item">Bagi tugas presentasi kelompok</button>
+    <!-- PHASE3: slot akun di bawah sidebar → /akun (profil & gaya tulisan), /dasbor (analitik), Keluar. -->
+  </nav>
+  <!-- Toggle desktop: satu tombol, posisi absolut tetap; ikut aria-expanded -->
+  <button class="icon-btn side-toggle desktop-only" id="side-toggle" data-action="toggle-sidebar" aria-label="Tutup sidebar" aria-expanded="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+  </button>
+  <div class="scrim" id="scrim" data-action="close-overlays"></div>
+
+  <main class="main">
+    <header class="topbar" data-component="TopBar">
+      <button class="icon-btn mobile-only" data-action="open-drawer" aria-label="Buka riwayat">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h16"/></svg>
+      </button>
+      <span class="title" id="title">Draf baru</span>
+      <span class="mode-tag desktop-only" id="mode-tag">Mode Dosen</span>
+      <button class="btn hidden" id="compare-btn" data-action="open-canvas" aria-label="Bandingkan versi">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/></svg><span class="desktop-only">Bandingkan di Canvas</span>
+      </button>
+      <button class="icon-btn mobile-only" data-action="new" aria-label="Draf baru">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
+      </button>
+    </header>
+
+    <div class="body">
+      <section class="thread-col">
+        <div class="scroll" id="scroll">
+          <div class="wrap">
+            <!-- Layar 1: Workspace kosong -->
+            <div class="hero enter" id="hero" data-component="EmptyWorkspace">
+              <h1>Mau nge-draf pesan apa hari ini?</h1>
+              <p>Untuk dosen, guru, teman sekelas, atau grup kelas.</p>
+              <div class="suggest">
+                <button data-mode-pick="Dosen" data-suggest="pak mau bimbingan bab 3 kapan bisa"><b>Minta bimbingan skripsi</b><br><span>ke dosen pembimbing</span></button>
+                <button data-mode-pick="Mahasiswa" data-suggest="guys bagi tugas ppt kelompok ya aku slide 1-5 sisanya atur aja deadline jumat"><b>Bagi tugas presentasi</b><br><span>ke teman kelompok</span></button>
+                <button data-mode-pick="Pengumuman" data-suggest="kuis basis data pindah ke kamis jam 10 di lab 2 bawa laptop"><b>Umumkan ke kelas</b><br><span>kuis, jadwal, tugas</span></button>
+                <button data-mode-pick="Perbaiki" data-suggest="pak mau nanya materi minggu lalu bedanya 2NF sama 3NF apa ya"><b>Rapikan pertanyaan diskusi</b><br><span>tempel teks, aku perbaiki</span></button>
+              </div>
+            </div>
+            <!-- Layar 2: Thread iterasi (diisi JS) -->
+            <div id="thread" class="hidden" data-component="DraftThread" style="display:flex;flex-direction:column;gap:20px"></div>
+          </div>
+        </div>
+
+        <div class="composer-area" data-component="Composer">
+          <div class="wrap">
+            <div class="modes" role="group" aria-label="Pilih mode" data-component="ModeTabs">
+              <button class="mode" data-mode="Dosen" aria-pressed="true">Dosen</button>
+              <button class="mode" data-mode="Mahasiswa" aria-pressed="false">Mahasiswa</button>
+              <button class="mode" data-mode="Pengumuman" aria-pressed="false">Pengumuman</button>
+              <button class="mode" data-mode="Perbaiki" aria-pressed="false">Perbaiki</button>
+            </div>
+            <form class="composer" id="composer">
+              <label for="input" class="sr-only">Tulis maksud pesanmu</label>
+              <textarea id="input" rows="1" maxlength="1000" placeholder="Tulis seadanya, misal: pak mau bimbingan bab 3…"></textarea>
+              <button class="send" id="send" type="submit" aria-label="Buat draf" disabled>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+              </button>
+            </form>
+            <p class="disclaimer">Draf dibuat AI. Periksa dulu sebelum dikirim. Enter = kirim · Shift+Enter = baris baru</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Layar 3 & 4: Canvas banding + finalisasi. Desktop = panel kanan; mobile = bottom sheet -->
+      <aside class="canvas hidden" id="canvas" data-component="CompareCanvas" aria-label="Bandingkan versi">
+        <span class="grabber"></span>
+        <div class="canvas-head">
+          <strong>Canvas</strong><span style="font-size:12px;color:var(--text-3)">v1 ↔ v2</span>
+          <button class="icon-btn" style="margin-left:auto" data-action="close-canvas" aria-label="Tutup canvas">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="cmp">
+          <div class="cmp-card"><small>v1 · 46 kata</small>Selamat pagi, Pak [nama dosen]. <span class="del">Mohon maaf mengganggu waktunya.</span> Saya [nama], NIM [NIM]… <span class="del">Apakah Bapak berkenan meluangkan waktu</span> minggu ini?</div>
+          <div class="cmp-card v2"><small>v2 · 30 kata</small>Selamat pagi, Pak [nama dosen]. Saya [nama] ([NIM])… <span class="add">Kapan Bapak berkenan</span> minggu ini? Terima kasih, Pak.</div>
+        </div>
+        <div id="final-cta" class="row">
+          <button class="btn btn-teal" data-action="final">Tandai v2 sebagai Final</button>
+          <button class="btn">Edit langsung</button>
+        </div>
+        <div id="final-box" class="final-box hidden enter" data-component="FinalActions">
+          <p>v2 ditandai Final</p>
+          <div class="row">
+            <button class="btn btn-ink" data-action="copy">Salin</button>
+            <button class="btn" data-action="export">Export .txt</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Logika mockup — DUMMY, hanya untuk mendemokan alur & motion. */
+const $ = (s) => document.querySelector(s);
+const app = $('#app'), thread = $('#thread'), hero = $('#hero'), input = $('#input');
+const canvas = $('#canvas'), scrim = $('#scrim');
+const isMobile = () => matchMedia('(max-width:767px)').matches;
+const state = { mode: 'Dosen', versions: [], final: false };
+
+const DUMMY = {
+  v1: 'Selamat pagi, Pak [nama dosen].\nMohon maaf mengganggu waktunya. Saya [nama], NIM [NIM], mahasiswa bimbingan Bapak.\nSaya bermaksud mengajukan bimbingan untuk Bab 3. Apakah Bapak berkenan meluangkan waktu minggu ini?\nTerima kasih, Pak.',
+  v2: 'Selamat pagi, Pak [nama dosen]. Saya [nama] ([NIM]), mahasiswa bimbingan Bapak.\nIzin mengajukan bimbingan Bab 3. Kapan Bapak berkenan minggu ini? Terima kasih, Pak.'
+};
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1600);
+}
+function scrollEnd() { const s = $('#scroll'); s.scrollTo({ top: s.scrollHeight, behavior: 'smooth' }); }
+function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
+function esc(s) { return s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+
+function addBubble(text) { thread.appendChild(el(`<div class="bubble enter">${esc(text)}</div>`)); }
+function addDraft(text) {
+  const n = state.versions.length + 1;
+  thread.querySelectorAll('.draft.latest').forEach((d) => d.classList.remove('latest'));
+  const sk = el('<div class="skeleton" aria-label="Menyusun draf"></div>');
+  thread.appendChild(sk); scrollEnd();
+  setTimeout(() => {
+    sk.remove();
+    const tip = n === 1 ? '<div class="tip">Lengkapi NIM di profil supaya terisi otomatis. Kirim di jam kerja (08.00–17.00).</div>' : '';
+    thread.appendChild(el(`
+      <article class="draft latest enter" data-component="DraftCard">
+        <span class="draft-meta"><b>v${n}</b> · Mode ${state.mode}</span>
+        <div class="draft-card">${esc(text)}</div>${tip}
+        <div class="chips">
+          <button class="chip" data-chip="Lebih singkat">Lebih singkat</button>
+          <button class="chip" data-chip="Lebih panjang">Lebih panjang</button>
+          <button class="chip" data-chip="Lebih formal">Lebih formal</button>
+          <button class="chip" data-chip="Buat ulang">Buat ulang</button>
+          <button class="chip" data-action="copy">Salin</button>
+        </div>
+      </article>`));
+    state.versions.push(text);
+    $('#compare-btn').classList.toggle('hidden', state.versions.length < 2);
+    scrollEnd();
+  }, 650);
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.mode').forEach((m) => m.setAttribute('aria-pressed', String(m.dataset.mode === mode)));
+  $('#mode-tag').textContent = 'Mode ' + mode;
+}
+function startThread(text) {
+  hero.classList.add('hidden'); thread.classList.remove('hidden');
+  $('#title').textContent = 'Bimbingan Bab 3 skripsi';
+  $('#hist-current').classList.add('active');
+  addBubble(text); addDraft(DUMMY.v1);
+}
+function revise(label) { addBubble(label); addDraft(DUMMY.v2); }
+
+function resetAll() {
+  thread.innerHTML = ''; thread.classList.add('hidden');
+  hero.classList.remove('hidden'); hero.classList.remove('enter'); void hero.offsetWidth; hero.classList.add('enter');
+  state.versions = []; state.final = false;
+  $('#title').textContent = 'Draf baru'; $('#hist-current').classList.remove('active');
+  $('#compare-btn').classList.add('hidden'); closeCanvas(); closeOverlays();
+  $('#final-box').classList.add('hidden'); $('#final-cta').classList.remove('hidden');
+}
+
+function openCanvas() {
+  canvas.classList.remove('hidden');
+  if (isMobile()) { requestAnimationFrame(() => canvas.classList.add('open')); scrim.classList.add('show'); }
+  else { canvas.classList.remove('enter-right'); void canvas.offsetWidth; canvas.classList.add('enter-right'); }
+}
+function closeCanvas() {
+  if (isMobile()) { canvas.classList.remove('open'); scrim.classList.remove('show'); setTimeout(() => canvas.classList.add('hidden'), 260); }
+  else canvas.classList.add('hidden');
+}
+function closeOverlays() { app.classList.remove('drawer-open'); scrim.classList.remove('show'); if (isMobile()) closeCanvas(); }
+
+function markFinal() {
+  state.final = true;
+  $('#final-cta').classList.add('hidden'); $('#final-box').classList.remove('hidden');
+}
+
+/* events */
+input.addEventListener('input', () => {
+  $('#send').disabled = !input.value.trim();
+  input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+});
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#composer').requestSubmit(); }
+});
+$('#composer').addEventListener('submit', (e) => {
+  e.preventDefault(); const v = input.value.trim(); if (!v) return;
+  input.value = ''; input.dispatchEvent(new Event('input'));
+  state.versions.length ? revise(v) : startThread(v);
+});
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-action],[data-suggest],[data-chip],[data-mode]');
+  if (!t) return;
+  if (t.dataset.suggest) { setMode(t.dataset.modePick); return startThread(t.dataset.suggest); }
+  if (t.dataset.chip) return revise(t.dataset.chip);
+  if (t.dataset.mode) return setMode(t.dataset.mode);
+  switch (t.dataset.action) {
+    case 'toggle-sidebar': {
+      const closed = app.classList.toggle('side-closed');
+      t.setAttribute('aria-expanded', String(!closed));
+      t.setAttribute('aria-label', closed ? 'Buka sidebar' : 'Tutup sidebar'); break;
+    }
+    case 'open-drawer': app.classList.add('drawer-open'); scrim.classList.add('show'); break;
+    case 'close-overlays': closeOverlays(); break;
+    case 'new': resetAll(); break;
+    case 'open-thread': closeOverlays(); if (!state.versions.length) startThread('pak mau bimbingan bab 3 kapan bisa'); break;
+    case 'open-canvas': openCanvas(); break;
+    case 'close-canvas': closeCanvas(); break;
+    case 'final': markFinal(); break;
+    case 'copy': navigator.clipboard?.writeText(state.versions.at(-1) || '').catch(() => {}); toast('Tersalin ke clipboard'); break;
+    case 'export': {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([state.versions.at(-1) || ''], { type: 'text/plain' }));
+      a.download = 'drafdulu.txt'; a.click(); URL.revokeObjectURL(a.href); toast('Diexport ke drafdulu.txt'); break;
+    }
+  }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOverlays(); });
+</script>
+</body>
+</html>

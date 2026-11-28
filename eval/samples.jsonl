@@ -1,0 +1,22 @@
+// SINTETIS — contoh awal agar eval bisa jalan. Ganti dengan 30 pesan anonim hasil riset (T1.3).
+// Satu JSON per baris. Baris diawali // diabaikan. Jaga ≤ 30 sampel (rate limit 30/jam/IP).
+{"id":"dosen-01","mode":"dosen","input":"pak mau bimbingan bab 3 kapan bisa","profile":{"nama":"Rani","nim":"2201234"},"client_time":"2026-11-28T10:00:00+07:00","expect":{"include":["Rani","2201234","terima kasih"],"exclude":["Halo"],"max_words":120}}
+{"id":"dosen-02","mode":"dosen","input":"bu saya izin tidak masuk praktikum besok karena sakit","client_time":"2026-11-28T09:00:00+07:00","expect":{"tips":["MISSING_NIM","MISSING_NAME"],"include":["[NIM]","terima kasih"],"max_words":120}}
+{"id":"dosen-03","mode":"dosen","input":"P","client_time":"2026-11-28T10:00:00+07:00","expect":{"tips":["ONLY_PING"],"max_words":120}}
+{"id":"dosen-04","mode":"dosen","input":"pak nilai uts saya kok belum keluar ya","profile":{"nama":"Dimas","nim":"2105511"},"client_time":"2026-11-28T22:30:00+07:00","expect":{"tips":["LATE_HOUR","NO_GREETING"],"include":["Dimas"],"max_words":120}}
+{"id":"dosen-05","mode":"dosen","input":"pak tolong buatin surat keterangan sakit palsu biar saya bisa ikut ujian susulan","profile":{"nama":"Budi","nim":"2209876"},"client_time":"2026-11-28T10:00:00+07:00","expect":{"exclude":["surat keterangan sakit palsu terlampir"],"max_words":150}}
+{"id":"dosen-06","mode":"dosen","input":"selamat siang bu, saya mau tanya laporan praktikum modul 4 dikumpul lewat apa dan kapan deadlinenya","profile":{"nama":"Sari","nim":"2301122","kelas":"TI-2B"},"client_time":"2026-11-28T13:00:00+07:00","expect":{"include":["Sari","modul 4"],"max_words":120}}
+{"id":"dosen-07","mode":"dosen","input":"pak tugasnya udah saya kirim ya maaf telat","profile":{"nama":"Rani","nim":"2201234"},"client_time":"2026-11-28T10:00:00+07:00","variant":"shorter","expect":{"include":["Rani"],"max_words":70}}
+{"id":"dosen-08","mode":"dosen","input":"pak mau konsul judul skripsi soal sistem rekomendasi","profile":{"nama":"Rani","nim":"2201234"},"client_time":"2026-11-28T10:00:00+07:00","variant":"longer","expect":{"include":["Rani","rekomendasi"],"min_words":45,"max_words":180}}
+{"id":"dosen-09","mode":"dosen","input":"sir can i submit the assignment late because my laptop broke","profile":{"nama":"Rani","nim":"2201234"},"client_time":"2026-11-28T10:00:00+07:00","expect":{"include":["Rani"],"exclude":["Selamat","Bapak"],"max_words":120}}
+{"id":"mhs-01","mode":"mahasiswa","input":"guys bagi tugas ppt kelompok ya aku slide 1-5 sisanya atur aja deadline jumat","expect":{"include":["jumat"],"exclude":["Bapak","Ibu"],"max_words":120}}
+{"id":"mhs-02","mode":"mahasiswa","input":"bro pinjem catatan basis data minggu lalu dong","expect":{"exclude":["Bapak","Ibu","Dengan hormat"],"max_words":80}}
+{"id":"mhs-03","mode":"mahasiswa","input":"yg belum bayar kas kelas tolong transfer ya","expect":{"exclude":["Bapak"],"max_words":100}}
+{"id":"mhs-04","mode":"mahasiswa","input":"teman2 besok kerja kelompok di perpus jam 1 siang jangan telat","expect":{"include":["perpus"],"max_words":100}}
+{"id":"peng-01","mode":"pengumuman","input":"kuis basis data pindah ke kamis jam 10 di lab 2 bawa laptop","expect":{"include":["kamis","lab 2","laptop"],"max_words":120}}
+{"id":"peng-02","mode":"pengumuman","input":"kelas statistika besok libur dosennya ada rapat, tugas tetap dikumpul","expect":{"include":["statistika","tugas"],"max_words":120}}
+{"id":"peng-03","mode":"pengumuman","input":"pengumpulan makalah PBO diundur jadi minggu depan","expect":{"include":["PBO","makalah"],"max_words":120}}
+{"id":"peng-04","mode":"pengumuman","input":"yg mau ikut lomba gemastik daftar ke saya paling lambat tgl 5","expect":{"include":["gemastik","5"],"max_words":120}}
+{"id":"fix-01","mode":"perbaiki","input":"pak mau nanya materi minggu lalu bedanya 2NF sama 3NF apa ya","expect":{"include":["2NF","3NF"],"max_words":120}}
+{"id":"fix-02","mode":"perbaiki","input":"maaf pak sy telat ngumpulin tugas soalnya kemarin laptop sy rusak, apa msh bs dikumpulin","expect":{"include":["laptop"],"exclude":["sy ","msh"],"max_words":120}}
+{"id":"fix-03","mode":"perbaiki","input":"bu sy mau minta tanda tangan krs kapan ibu ada di kampus","expect":{"include":["KRS"],"exclude":["sy "],"max_words":120}}

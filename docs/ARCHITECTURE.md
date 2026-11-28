@@ -155,3 +155,17 @@ Default: **teks tidak disimpan**. Hanya metadata.
 - Keyboard Android (Kotlin) → endpoint sama.
 - Streaming respons (SSE) untuk terasa lebih cepat.
 - Redis untuk rate limit bila >1 instance.
+
+## 11. Kesiapan Phase 3 (belum dibangun)
+
+Hanya rancangan. **Jangan diimplementasikan sebelum MVP lulus gerbang** (AGENTS.md melarang login di MVP).
+Titik integrasi di kode ditandai komentar `PHASE3:` (`grep -rn PHASE3 web/src docs/design`).
+
+| Area | Frontend (Next) | Backend (Go, `internal/<fitur>/`) | Data |
+|---|---|---|---|
+| Auth & keamanan | Rute `/masuk`, `/daftar`; `src/proxy.ts` (pengganti `middleware` di Next 16) melindungi `/akun`, `/riwayat`, `/dasbor` | `auth`: register/login/logout, sesi via cookie `HttpOnly; Secure; SameSite=Lax`, hash Argon2id | `users`, `sessions` |
+| Personalisasi akun | `/akun`: profil pelajar/mahasiswa (nama, NIM/NIS, kampus/sekolah, dosen/wali) + preferensi gaya tulisan. `shared/lib/profile.ts` baca `GET /api/me`, fallback localStorage | `account`: `GET/PUT /api/me` | `profiles`, `writing_prefs` |
+| Riwayat tersinkron | Sidebar memuat thread dari server; `useDraft` simpan tiap versi | `history`: `GET/POST /api/history`, `GET /api/history/:id` — teks disimpan **hanya** dengan persetujuan eksplisit | `threads`, `thread_versions` |
+| Analitik | `/dasbor`: draf selesai (ditandai Final), mode/topik matkul aktif, progres per minggu | `analytics`: `GET /api/stats` — agregat dari metadata `drafts` + `feedback`, bukan isi teks | view/materialized view |
+
+Urutan yang disarankan: auth → akun → riwayat → analitik. Rate limit pindah dari per-IP ke per-akun setelah auth ada.

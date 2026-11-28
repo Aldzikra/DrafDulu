@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Token dari docs/design/mockup/drafdulu-mockup.html — tema Orca Cerah */
+:root {
+  --bg: #f7f8fa; --sidebar: #f2f4f7; --card: #ffffff; --input: #f0f2f5;
+  --line: #e3e6ea; --line-strong: #d5d9df;
+  --text: #111418; --text-2: #4a525b; --text-3: #69717a;
+  --ink: #111418; --on-ink: #ffffff;
+  --teal: #2fd3c6; --teal-text: #0b7a72; --teal-bg: #e8f7f5; --teal-line: #a8ddd7; --teal-deep: #0b5c55;
+  --del-bg: #fbe3e5; --del-text: #9b1c2a; --add-bg: #d3f3ef;
+  --bubble: #eaedf1; --scrim: rgba(17, 20, 24, 0.35);
+  --r-sm: 10px; --r-md: 14px; --r-lg: 18px; --r-xl: 22px; --tap: 44px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-draft: 180ms; --t-sidebar: 240ms; --t-canvas: 260ms;
+  --font-head: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@theme inline {
+  --color-bg: var(--bg); --color-sidebar: var(--sidebar); --color-card: var(--card); --color-input: var(--input);
+  --color-line: var(--line); --color-line-strong: var(--line-strong);
+  --color-text: var(--text); --color-text-2: var(--text-2); --color-text-3: var(--text-3);
+  --color-ink: var(--ink); --color-on-ink: var(--on-ink);
+  --color-teal: var(--teal); --color-teal-text: var(--teal-text); --color-teal-bg: var(--teal-bg);
+  --color-teal-line: var(--teal-line); --color-teal-deep: var(--teal-deep);
+  --color-del-bg: var(--del-bg); --color-del-text: var(--del-text); --color-add-bg: var(--add-bg);
+  --color-bubble: var(--bubble);
+  --radius-sm: var(--r-sm); --radius-md: var(--r-md); --radius-lg: var(--r-lg); --radius-xl: var(--r-xl);
+  --font-head: var(--font-head); --font-body: var(--font-body);
+}
+
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 15px; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--teal-text); outline-offset: 2px; }
+html { scroll-behavior: smooth; }
