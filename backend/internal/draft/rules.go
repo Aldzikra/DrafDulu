@@ -1,9 +1,12 @@
 package draft
 
 import (
+	"regexp"
 	"strings"
 	"time"
 )
+
+var greetingPattern = regexp.MustCompile(`(?i)\b(selamat|assalamualaikum|assalam|salam|halo|hai|hello|hi|hey|dear|greetings|good\s+(morning|afternoon|evening)|pagi|siang|sore|malam|morning|afternoon|evening)\b`)
 
 // CekEtika menjalankan aturan etika deterministik terhadap pesan awal pengguna.
 // Hasilnya berupa daftar tip yang relevan, tanpa memanggil LLM.
@@ -68,14 +71,5 @@ func isLateHour(hour int) bool {
 }
 
 func hasGreeting(normalized string) bool {
-	greetings := []string{
-		"selamat", "assalam", "salam", "halo", "hai",
-		"pagi", "siang", "sore", "malam",
-	}
-	for _, g := range greetings {
-		if strings.Contains(normalized, g) {
-			return true
-		}
-	}
-	return false
+	return greetingPattern.MatchString(normalized)
 }

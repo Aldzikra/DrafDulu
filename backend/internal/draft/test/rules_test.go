@@ -149,6 +149,38 @@ func TestCekEtika(t *testing.T) {
 			mode:     draft.ModeDosen,
 			want:     nil,
 		},
+		{
+			name:     "salam bahasa Inggris dianggap ada salam",
+			input:    "Good morning, Dr. Budi. I am Rani, NIM 2201234.",
+			profile:  profilLengkap(),
+			clientAt: jam(10),
+			mode:     draft.ModeDosen,
+			want:     nil,
+		},
+		{
+			name:     "hi dianggap salam",
+			input:    "Hi Prof, can we meet tomorrow?",
+			profile:  profilLengkap(),
+			clientAt: jam(10),
+			mode:     draft.ModeDosen,
+			want:     nil,
+		},
+		{
+			name:     "tanpa salam bahasa Inggris memunculkan NO_GREETING",
+			input:    "Can we meet tomorrow to discuss chapter 3?",
+			profile:  profilLengkap(),
+			clientAt: jam(10),
+			mode:     draft.ModeDosen,
+			want:     []draft.TipCode{draft.TipNoGreeting},
+		},
+		{
+			name:     "kata this tidak salah dianggap sapaan hi",
+			input:    "This is Rani, NIM 2201234.",
+			profile:  profilLengkap(),
+			clientAt: jam(10),
+			mode:     draft.ModeDosen,
+			want:     []draft.TipCode{draft.TipNoGreeting},
+		},
 	}
 
 	for _, tt := range tests {

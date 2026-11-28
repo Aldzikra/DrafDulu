@@ -77,7 +77,7 @@ Ikuti `docs/CLEAN_ARCHITECTURE.md`. Ringkasnya:
 
 - Jangan mengarang fakta (tanggal, nilai, nama matkul) — gunakan placeholder `[tanggal]`.
 - Tolak permintaan menipu (alasan palsu, pemalsuan dokumen) dengan pesan sopan.
-- Bahasa Indonesia baku untuk Mode Dosen; santai tapi jelas untuk Mode Mahasiswa.
+- Ikuti bahasa input: Indonesia → Indonesia (baku untuk Mode Dosen, santai-sopan untuk Mode Mahasiswa); Inggris → Inggris dengan nada setara. Teks UI dan tips tetap Bahasa Indonesia.
 
 ## Definition of Done
 

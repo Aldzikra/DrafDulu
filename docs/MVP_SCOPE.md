@@ -7,7 +7,7 @@ Target: bisa dipakai 10 penguji dalam **7 hari**. Prinsip: satu layar, tanpa log
 | # | Fitur | Kriteria selesai |
 |---|---|---|
 | M1 | Pilih mode: Dosen, Mahasiswa, Pengumuman, Perbaiki | 4 tab/segmen, mode tersimpan saat refresh |
-| M2 | Input teks bebas (maks 1.000 karakter) | Validasi panjang, counter karakter |
+| M2 | Input teks bebas, Indonesia atau Inggris (maks 1.000 karakter) | Validasi panjang, counter karakter |
 | M3 | Generate draf via LLM | Respon ≤5 dtk p50; error ramah bila gagal |
 | M4 | Profil opsional (nama, NIM, kelas, nama dosen) | Tersimpan di localStorage, dipakai otomatis di Mode Dosen |
 | M5 | Catatan etika | Mode Dosen menampilkan ≥1 tips relevan (mis. jam kirim, identitas kurang) |
