@@ -1,5 +1,9 @@
 .PHONY: run test test-int lint check-tidy
 
+# Muat backend/.env (jika ada) sebagai env untuk semua target.
+-include .env
+export
+
 run:
 	go run ./cmd/api
 

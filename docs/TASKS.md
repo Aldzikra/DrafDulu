@@ -67,34 +67,34 @@ fase/0-mvp ●─●─●─┘            \    │           \     │
 - [x] **T3.2** `model.go` (`Mode`, `Profile`, `Draft`, `TipCode`)
 - [x] **T3.3** `rules.go` + `rules_test.go` — `ONLY_PING`, `LATE_HOUR`, `MISSING_NIM`, `MISSING_NAME`, `NO_GREETING` (**M5**)
 - [x] **T3.4** `dto.go` + `dto_test.go` — validasi mode & ≤1.000 karakter (**M1, M2**)
-- [ ] **T3.5** `service.go` + `service_test.go` + `mock_test.go` — prompt, LLM, parse JSON, fallback, varian `shorter`/`regenerate` (**M3, M7**)
-- [ ] **T3.6** `repository.go` + `repository_test.go` (integration) — metadata saja
+- [x] **T3.5** `service.go` + `service_test.go` + `mock_test.go` — prompt, LLM, parse JSON, fallback, varian `shorter`/`regenerate` (**M3, M7**)
+- [x] **T3.6** `repository.go` + `repository_test.go` (integration) — metadata saja
 - [x] **T3.7** `handler.go` + `routes.go` + `handler_test.go` → `POST /api/draft` (structural issues test diselesaikan setelah MVP fokus ke integrasi)
-- [ ] **T3.8** Wiring di `cmd/api/main.go`
+- [x] **T3.8** Wiring di `cmd/api/main.go`
 
 **Fitur feedback → `internal/feedback/`**
-- [ ] **T3.9** `model.go`, `dto.go` (+ test)
-- [ ] **T3.10** `service.go` + `service_test.go` + `mock_test.go`
-- [ ] **T3.11** `repository.go` + `repository_test.go` (integration)
-- [ ] **T3.12** `handler.go` + `routes.go` + `handler_test.go` → `POST /api/feedback` (**M8**)
-- [ ] **T3.13** Wiring di `cmd/api/main.go`
+- [x] **T3.9** `model.go`, `dto.go` (+ test)
+- [x] **T3.10** `service.go` + `service_test.go` + `mock_test.go`
+- [x] **T3.11** `repository.go` + `repository_test.go` (integration)
+- [x] **T3.12** `handler.go` + `routes.go` + `handler_test.go` → `POST /api/feedback` (**M8**)
+- [x] **T3.13** Wiring di `cmd/api/main.go`
 
 **Eval**
 - [ ] **T3.14** `eval/run_eval.go` membaca `samples.jsonl` → `eval/report.md`
 
 ### Hari 4 · Frontend (Next.js)
-- [ ] **T4.1** Next.js App Router + TS strict + Tailwind + ESLint + Vitest/RTL
-- [ ] **T4.2** Rewrites `/api/*` → Go (`API_ORIGIN`)
-- [ ] **T4.3** `shared/ui` dasar (Button, Toast) + layout mobile-first (**M10**)
-- [ ] **T4.4** `shared/lib/profile.ts` (localStorage) + test
+- [x] **T4.1** Next.js App Router + TS strict + Tailwind + ESLint + Vitest/RTL
+- [x] **T4.2** Rewrites `/api/*` → Go (`API_ORIGIN`)
+- [x] **T4.3** `shared/ui` dasar (Button, Toast) + layout mobile-first (**M10**)
+- [x] **T4.4** `shared/lib/profile.ts` (localStorage) + test
 - [ ] **T4.5** `ProfileSheet` + test (**M4**)
-- [ ] **T4.6** `features/draft/`: `api.ts`, `types.ts`, `hooks/useDraft.ts` + test
-- [ ] **T4.7** `ModeTabs` — mode tersimpan saat refresh (**M1**)
-- [ ] **T4.8** `InputBox` + counter (**M2**)
-- [ ] **T4.9** `DraftCard`: Salin, Buka di WhatsApp, Buat ulang, Lebih singkat (**M6, M7**)
-- [ ] **T4.10** `EtikaTips` (**M5**)
+- [x] **T4.6** `features/draft/`: `api.ts`, `types.ts`, `hooks/useDraft.ts` + test
+- [x] **T4.7** `ModeTabs` — mode tersimpan saat refresh (**M1**)
+- [x] **T4.8** `InputBox` + counter (**M2**)
+- [x] **T4.9** `DraftCard`: Salin, Buka di WhatsApp, Buat ulang, Lebih singkat (**M6, M7**)
+- [x] **T4.10** `EtikaTips` (**M5**)
 - [ ] **T4.11** `features/feedback/`: tombol 👍/👎 + opsi bagikan teks (**M8**) + test
-- [ ] **T4.12** State loading/error ramah; uji 360px
+- [x] **T4.12** State loading/error ramah; uji 360px
 
 ### Hari 5 · Deploy & Rilis `v0.1.0`
 - [ ] **T5.1** Postgres (Neon/Supabase) + migrasi
