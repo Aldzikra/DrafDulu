@@ -1,0 +1,16 @@
+.PHONY: run test test-int lint check-tidy
+
+run:
+	go run ./cmd/api
+
+test:
+	go test ./...
+
+test-int:
+	go test -tags=integration ./...
+
+lint:
+	go vet ./...
+
+check-tidy:
+	@! find . -name '*.go' | grep -E '/(test|tests|scratch|tmp)/|/(test[0-9]*|debug|coba|temp)\.go$$|_test_v[0-9]' || (echo "File test/scratch tidak rapi!" && exit 1)
