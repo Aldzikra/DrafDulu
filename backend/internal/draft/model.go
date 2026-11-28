@@ -51,15 +51,23 @@ const (
 	VariantRegenerate Variant = "regenerate"
 )
 
+// Valid melaporkan apakah variant didukung.
+func (v Variant) Valid() bool {
+	switch v {
+	case VariantDefault, VariantShorter, VariantRegenerate:
+		return true
+	default:
+		return false
+	}
+}
+
 // Profile adalah data opsional pengguna yang dipakai menyusun pesan.
 type Profile struct {
 	Nama  string
 	NIM   string
 	Kelas string
 	Dosen string
-}
-
-// TipCode adalah kode aturan etika yang dilanggar.
+} // TipCode adalah kode aturan etika yang dilanggar.
 type TipCode string
 
 const (

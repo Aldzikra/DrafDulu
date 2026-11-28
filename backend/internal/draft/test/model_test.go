@@ -51,3 +51,25 @@ func TestFormalityValid(t *testing.T) {
 		})
 	}
 }
+
+func TestVariantValid(t *testing.T) {
+	tests := []struct {
+		name    string
+		variant draft.Variant
+		want    bool
+	}{
+		{"default", draft.VariantDefault, true},
+		{"shorter", draft.VariantShorter, true},
+		{"regenerate", draft.VariantRegenerate, true},
+		{"kosong", "", false},
+		{"tidak dikenal", "lebih_panjang", false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := tt.variant.Valid(); got != tt.want {
+				t.Errorf("Valid() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
