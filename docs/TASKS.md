@@ -57,7 +57,7 @@ fase/0-mvp ●─●─●─┘            \    │           \     │
 - [x] **T2.1** `go.mod`, `cmd/api/main.go`, `config/config.go`, `Makefile` (run, test, test-int, lint, check-tidy)
 - [x] **T2.2** `GET /healthz`
 - [x] **T2.3** Migrasi `0001_init` (tabel `drafts`, `feedback`)
-- [ ] **T2.4** `pkg/database` (pgx pool)
+- [x] **T2.4** `pkg/database` (pgx pool)
 - [ ] **T2.5** `pkg/middleware`: CORS, rate limit 30/jam/IP (**M9**), body ≤8 KB, logging tanpa isi teks
 - [ ] **T2.6** `pkg/response` helper JSON
 - [ ] **T2.7** `pkg/llm` client + timeout 15 dtk + 1x retry (+ `client_test.go` dengan `httptest`)
