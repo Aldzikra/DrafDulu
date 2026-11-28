@@ -14,8 +14,10 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"drafdulu/backend/config"
+	"drafdulu/backend/pkg/database"
 	"drafdulu/backend/pkg/llm"
 	"drafdulu/backend/pkg/middleware"
+	"drafdulu/backend/internal/auth"
 	"drafdulu/backend/internal/draft"
 	"drafdulu/backend/internal/feedback"
 )
@@ -33,6 +35,16 @@ func main() {
 		log.Fatalf("gagal inisialisasi LLM: %v", err)
 	}
 
+	if len(cfg.JWTSecret) < 32 {
+		log.Fatal("JWT_SECRET wajib diisi (minimal 32 karakter)")
+	}
+	db, err := database.New(context.Background(), cfg.DatabaseURL)
+	if err != nil {
+		log.Fatalf("gagal konek database: %v", err)
+	}
+	defer db.Close()
+	authService := auth.NewService(auth.NewRepository(db), cfg.JWTSecret)
+
 	draftRepo := &draftRepoStruct{}
 	draftService := draft.NewService(draftRepo, llmClient, cfg.LLMModel, time.Now, func() string { return "uji" })
 
@@ -48,6 +60,7 @@ func main() {
 
 	draft.RegisterRoutes(router, draft.NewHandler(draftService))
 	feedback.RegisterRoutes(router, feedback.NewHandler(feedbackService))
+	auth.RegisterRoutes(router, auth.NewHandler(authService))
 
 	router.GET("/healthz", func(c *gin.Context) {
 		c.String(http.StatusOK, "ok")

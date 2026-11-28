@@ -25,9 +25,9 @@ func (h *Handler) Register(c *gin.Context) {
 
 	user, err := h.service.Register(c.Request.Context(), req)
 	switch {
-	case errors.Is(err, ErrPasswordTooShort):
+	case errors.Is(err, ErrPasswordTooShort), errors.Is(err, ErrInvalidJenjang):
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-	case errors.Is(err, ErrEmailTaken):
+	case errors.Is(err, ErrEmailTaken), errors.Is(err, ErrFullNameTaken):
 		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 	case err != nil:
 		log.Println("register: ", err)

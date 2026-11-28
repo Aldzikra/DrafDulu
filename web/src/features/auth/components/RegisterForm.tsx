@@ -61,6 +61,7 @@ export function RegisterForm() {
         <input
           className="input"
           id="rg-name"
+          maxLength={35}
           autoComplete="name"
           autoFocus
           value={d.name}
@@ -72,6 +73,7 @@ export function RegisterForm() {
         <input
           className="input"
           id="rg-email"
+          maxLength={50}
           type="email"
           autoComplete="email"
           placeholder="nama@kampus.ac.id"
@@ -106,6 +108,7 @@ export function RegisterForm() {
           <input
             className="input"
             id="rg-inst"
+          maxLength={60}
             autoComplete="organization"
             value={d.institution}
             onChange={(e) => set("institution", e.target.value)}

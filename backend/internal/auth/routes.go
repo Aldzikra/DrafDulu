@@ -2,6 +2,11 @@ package auth
 
 import "github.com/gin-gonic/gin"
 
-func AuthRoutes(r *gin.RouterGroup, h *Handler) {
-	r.POST("/register", h.Register)
+// RegisterRoutes mendaftar POST /api/auth/register dan /api/auth/login.
+func RegisterRoutes(r *gin.Engine, h *Handler) {
+	group := r.Group("/api/auth")
+	{
+		group.POST("/register", h.Register)
+		group.POST("/login", h.Login)
+	}
 }

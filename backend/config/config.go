@@ -13,6 +13,7 @@ type Config struct {
 	LLMBaseURL    string
 	LLMModel      string
 	AllowedOrigin string
+	JWTSecret     string
 }
 
 // Load membaca environment dan mengembalikan Config dengan nilai default
@@ -26,6 +27,7 @@ func Load() Config {
 		LLMBaseURL:    getenv("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai"),
 		LLMModel:      getenv("LLM_MODEL", "gemini-3.5-flash-lite"),
 		AllowedOrigin: getenv("ALLOWED_ORIGIN", "http://localhost:3000"),
+		JWTSecret:     os.Getenv("JWT_SECRET"),
 	}
 }
 

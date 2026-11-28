@@ -1,7 +1,7 @@
 -- Seed data pengembangan lokal. JANGAN dijalankan di produksi.
 -- Jalankan: make seed   (idempoten: aman diulang, data seed lama diganti)
 --
--- Isi: 60 baris `drafts` (metadata saja, tanpa teks — sesuai AGENTS.md § Privasi) tersebar
+-- Isi: 5 akun `users` (login: <email di bawah> / rahasia123), 60 baris `drafts` (metadata saja, tanpa teks — sesuai AGENTS.md § Privasi) tersebar
 -- 14 hari terakhir di 4 mode, dan 30 baris `feedback`. Hanya 2 feedback yang punya teks,
 -- keduanya SINTETIS (mensimulasikan pengguna yang mencentang "bagikan teks").
 -- UUID deterministik: md5('drafdulu-seed-<n>')::uuid → bisa dihapus/dibuat ulang dengan tepat.
@@ -44,5 +44,20 @@ FROM (VALUES
      'Selamat pagi, Pak [nama dosen]. Saya [nama], NIM [NIM]. Izin mengajukan bimbingan Bab 3. Kapan Bapak berkenan minggu ini? Terima kasih, Pak.')
 ) AS v(n, r, c, i, o)
 JOIN drafts d ON d.id = md5('drafdulu-seed-' || v.n)::uuid;
+
+-- Akun dev (SINTETIS). Semua kata sandi: rahasia123 (hash bcrypt cost 10).
+-- Domain .test (RFC 2606) → tidak mungkin email asli. Diganti ulang tiap make seed.
+DELETE FROM users WHERE email LIKE '%@drafdulu.test';
+
+INSERT INTO users (full_name, email, password, jenjang, sekolah, created_at, updated_at)
+SELECT v.full_name, v.email, '$2a$10$nNhMkP/kNG2ReplZ9JjjAuvNqujuUPIs3Dfovsr.kYODA5AJfPGg.', v.jenjang, v.sekolah, t, t
+FROM (VALUES
+    ('Rani Putri',      'rani@drafdulu.test',  'Mahasiswa S1',      'Universitas Contoh',    13),
+    ('Budi Santoso',    'budi@drafdulu.test',  'Mahasiswa S1',      'Institut Contoh',       10),
+    ('Sari Wulandari',  'sari@drafdulu.test',  'Mahasiswa D3 / D4', 'Politeknik Contoh',      6),
+    ('Dimas Pratama',   'dimas@drafdulu.test', 'SMA / SMK / MA',    NULL,                     3),
+    ('Ayu Lestari',     'ayu@drafdulu.test',   'Pascasarjana',      'Universitas Contoh',     1)
+) AS v(full_name, email, jenjang, sekolah, days_ago)
+CROSS JOIN LATERAL (SELECT now() - v.days_ago * interval '1 day' AS t) ts;
 
 COMMIT;

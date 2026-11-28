@@ -3,6 +3,8 @@ package auth
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strings"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -16,14 +18,15 @@ var (
 	ErrEmailTaken         = errors.New("Email already registered")
 	ErrFullNameTaken      = errors.New("Fullname already taken")
 	ErrInvalidCredentials = errors.New("Invalid email or password")
+	ErrInvalidJenjang     = errors.New("Invalid jenjang")
 )
 
 type Service struct {
-	repo      *Repository
+	repo      Repository
 	jwtSecret string
 }
 
-func NewService(repo *Repository, jwtSecret string) *Service {
+func NewService(repo Repository, jwtSecret string) *Service {
 	return &Service{repo: repo, jwtSecret: jwtSecret}
 }
 
@@ -31,13 +34,22 @@ func (s *Service) Register(ctx context.Context, req RegisterRequest) (*User, err
 	if len(req.Password) < 8 {
 		return nil, ErrPasswordTooShort
 	}
+	if !Jenjangs[req.Jenjang] {
+		return nil, ErrInvalidJenjang
+	}
 
 	hashed, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("auth: hash password: %w", err)
 	}
 
-	user := &User{FullName: req.FullName, Email: req.Email, Jenjang: req.Jenjang, Sekolah: req.Sekolah, Password: string(hashed)}
+	user := &User{
+		FullName: strings.TrimSpace(req.FullName),
+		Email:    strings.ToLower(strings.TrimSpace(req.Email)), // UNIQUE di DB case-sensitive → simpan lowercase
+		Jenjang:  req.Jenjang,
+		Sekolah:  strings.TrimSpace(req.Sekolah),
+		Password: string(hashed),
+	}
 
 	if err := s.repo.CreateUser(ctx, user); err != nil {
 		var pgErr *pgconn.PgError
@@ -63,7 +75,7 @@ func (s *Service) Login(ctx context.Context, req LoginRequest) (string, *User, e
 	}
 
 	if bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)) != nil {
-		return "", nil, err
+		return "", nil, ErrInvalidCredentials
 	}
 
 	now := time.Now()

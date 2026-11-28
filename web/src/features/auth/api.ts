@@ -1,9 +1,11 @@
 import type { LoginInput, RegisterInput } from "./validation.ts";
 
-// Kontrak (backend Go, internal/auth/ — dikerjakan terpisah):
-//   POST /api/auth/login    {email,password,remember}               → 200 + cookie sesi httpOnly; 401 salah
-//   POST /api/auth/register {name,email,level,institution,password} → 201 + cookie sesi httpOnly; 409 email terdaftar
-// Same-origin lewat rewrites, jadi cookie ikut otomatis. Jangan simpan token di localStorage.
+// Kontrak (backend Go, internal/auth/):
+//   POST /api/auth/login    {email,password}                         → 200 {token,user}; 401 salah
+//   POST /api/auth/register {full_name,email,jenjang,sekolah,password} → 201 user; 409 email terdaftar
+//   Error: {"error": "<pesan>"} (bahasa Inggris/validator → tidak ditampilkan mentah).
+// Same-origin lewat rewrites. Token sengaja tidak disimpan di localStorage (XSS);
+// PHASE3: backend set cookie httpOnly saat login, lalu credentials ikut otomatis.
 
 async function post(path: string, body: unknown, errors: Record<number, string>): Promise<void> {
   let res: Response;
@@ -20,15 +22,15 @@ async function post(path: string, body: unknown, errors: Record<number, string>)
   if (res.ok) return;
   if (errors[res.status]) throw new Error(errors[res.status]);
   if (res.status === 429) throw new Error("Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.");
-  const msg = ((await res.json().catch(() => null)) as { error?: { message?: string } } | null)?.error?.message;
-  if (res.status === 400 && msg) throw new Error(msg);
+  if (res.status === 400) throw new Error("Data belum valid. Cek lagi isianmu ya.");
   throw new Error("Layanan sedang bermasalah. Coba lagi nanti ya.");
 }
 
 export function login(d: LoginInput) {
-  return post("/api/auth/login", d, { 401: "Email atau kata sandi salah. Coba lagi." });
+  return post("/api/auth/login", { email: d.email, password: d.password }, { 401: "Email atau kata sandi salah. Coba lagi." });
 }
 
 export function register(d: Omit<RegisterInput, "terms">) {
-  return post("/api/auth/register", d, { 409: "Email sudah terdaftar. Coba masuk." });
+  const body = { full_name: d.name, email: d.email, jenjang: d.level, sekolah: d.institution, password: d.password };
+  return post("/api/auth/register", body, { 409: "Email sudah terdaftar. Coba masuk." });
 }
