@@ -11,8 +11,8 @@ Target: bisa dipakai 10 penguji dalam **7 hari**. Prinsip: satu layar, tanpa log
 | M3 | Generate draf via LLM | Respon ≤5 dtk p50; error ramah bila gagal |
 | M4 | Profil opsional (nama, NIM, kelas, nama dosen) | Tersimpan di localStorage, dipakai otomatis di Mode Dosen |
 | M5 | Catatan etika | Mode Dosen menampilkan ≥1 tips relevan (mis. jam kirim, identitas kurang) |
-| M6 | Salin & Buka di WhatsApp | Salin 1 klik; link `https://wa.me/?text=` ter-encode benar |
-| M7 | Buat ulang & Lebih singkat | Mengirim ulang dengan instruksi tambahan |
+| M6 | Salin | Salin 1 klik (tombol *Buka di WhatsApp* dihapus di revisi Phase 2) |
+| M7 | Buat ulang, Lebih singkat, Lebih panjang | Mengirim ulang dengan instruksi tambahan (`variant`: `regenerate`/`shorter`/`longer`) |
 | M8 | Rating 👍/👎 | Tersimpan di Postgres (mode, rating, waktu; teks opsional) |
 | M9 | Rate limit | Maks 30 request/jam per IP |
 | M10 | Mobile-first | Nyaman di layar 360px |

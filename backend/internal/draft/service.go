@@ -132,6 +132,8 @@ func buildPrompt(system string, in CreateDraftInput, tips []Tip) string {
 	switch in.Variant {
 	case VariantShorter:
 		b.WriteString("\n## INSTRUKSI TAMBAHAN\nBuat draf yang lebih singkat, tetapi tetap sopan dan memuat informasi penting.\n")
+	case VariantLonger:
+		b.WriteString("\n## INSTRUKSI TAMBAHAN\nBuat draf yang lebih lengkap: kembangkan poin yang singkat menjadi kalimat utuh dan jelas, tanpa menambah fakta baru (pakai placeholder seperti [tanggal] bila perlu), tetap sopan dan tidak bertele-tele.\n")
 	case VariantRegenerate:
 		b.WriteString("\n## INSTRUKSI TAMBAHAN\nBuat ulang dengan pendekatan dan susunan kalimat yang berbeda, tetap sopan dan sesuai konteks.\n")
 	}

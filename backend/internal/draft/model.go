@@ -49,12 +49,13 @@ const (
 	VariantDefault    Variant = "default"
 	VariantShorter    Variant = "shorter"
 	VariantRegenerate Variant = "regenerate"
+	VariantLonger     Variant = "longer"
 )
 
 // Valid melaporkan apakah variant didukung.
 func (v Variant) Valid() bool {
 	switch v {
-	case VariantDefault, VariantShorter, VariantRegenerate:
+	case VariantDefault, VariantShorter, VariantRegenerate, VariantLonger:
 		return true
 	default:
 		return false

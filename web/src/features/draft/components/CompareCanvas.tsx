@@ -62,9 +62,6 @@ export function CompareCanvas({
             <button type="button" className="btn btn-ink" onClick={() => onCopy(last)}>
               Salin
             </button>
-            <a className="btn" href={`https://wa.me/?text=${encodeURIComponent(last)}`} target="_blank" rel="noopener">
-              Buka di WhatsApp
-            </a>
             <button type="button" className="btn" onClick={exportTxt}>
               Export .txt
             </button>

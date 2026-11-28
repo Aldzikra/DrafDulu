@@ -23,6 +23,8 @@ export function useMode() {
   return [mode, setMode] as const;
 }
 
+// PHASE3: saat ada akun, `turns` disimpan ke riwayat tersinkron (POST /api/history) setelah
+// setiap draf berhasil, dan dimuat ulang dari server saat thread lama dibuka dari sidebar.
 export function useDraft() {
   const [mode, setMode] = useMode();
   const [turns, setTurns] = useState<Turn[]>([]);

@@ -35,13 +35,16 @@ button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--teal-text); outline-offset: 2px; }
 
 /* ---------- layout ---------- */
-.app { display: flex; height: 100dvh; overflow: hidden; }
+.app { position: relative; display: flex; height: 100dvh; overflow: hidden; }
+/* Toggle sidebar = satu tombol di posisi tetap → tidak melompat saat buka/tutup */
+.side-toggle { position: absolute; top: 6px; left: 8px; z-index: 5; }
 .sidebar { width: 260px; flex-shrink: 0; background: var(--sidebar); border-right: 1px solid var(--line);
-  padding: 14px 12px; display: flex; flex-direction: column; gap: 6px;
+  padding: 0 12px 14px; display: flex; flex-direction: column; gap: 6px;
   transition: margin-left var(--t-sidebar) var(--ease); }
 .app.side-closed .sidebar { margin-left: -260px; }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.topbar { height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.topbar { height: 56px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); transition: padding-left var(--t-sidebar) var(--ease); }
+.app.side-closed .topbar { padding-left: 60px; }
 .topbar .title { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .body { flex: 1; display: flex; min-height: 0; }
 .thread-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -49,7 +52,8 @@ button { cursor: pointer; }
 .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
 
 /* ---------- komponen ---------- */
-.brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 12px; font-family: var(--font-head); font-weight: 700; font-size: 17px; }
+/* Header sidebar sama tinggi & garis bawahnya sejajar dengan .topbar (56px) */
+.brand { height: 56px; flex-shrink: 0; margin: 0 -12px 8px; padding: 0 12px 0 60px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; font-family: var(--font-head); font-weight: 700; font-size: 17px; white-space: nowrap; }
 .brand b { font-weight: 500; }
 .icon-btn { width: var(--tap); height: var(--tap); border: none; background: transparent; border-radius: var(--r-sm); color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; }
 .icon-btn:hover { background: var(--input); }
@@ -65,6 +69,7 @@ button { cursor: pointer; }
 
 .hero { padding-top: 10vh; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
 .hero h1 { margin: 0; font-family: var(--font-head); font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+.hero p { margin: -14px 0 0; color: var(--text-2); }
 .suggest { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
 .suggest button { text-align: left; padding: 16px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--card); line-height: 1.45; font-size: 14px; transition: border-color 0.15s, transform 0.15s; }
 .suggest button:hover { border-color: var(--line-strong); transform: translateY(-1px); }
@@ -87,9 +92,11 @@ button { cursor: pointer; }
 
 .composer-area { padding: 10px 20px 18px; }
 .composer-area .wrap { gap: 10px; }
-.modes { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-.mode { flex-shrink: 0; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card); color: var(--text-2); font-size: 13px; font-weight: 500; transition: background 0.15s, color 0.15s; }
-.mode[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+/* Segmented control bersudut tegas (bukan pill) */
+.modes { align-self: flex-start; max-width: 100%; display: inline-flex; gap: 2px; padding: 3px; background: var(--input); border: 1px solid var(--line); border-radius: var(--r-sm); overflow-x: auto; scrollbar-width: none; }
+.mode { flex-shrink: 0; height: 30px; padding: 0 12px; border: none; border-radius: 7px; background: transparent; color: var(--text-2); font-size: 13px; font-weight: 500; transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
+.mode:hover { color: var(--text); }
+.mode[aria-pressed="true"] { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(17, 20, 24, 0.08), 0 0 0 1px var(--line); }
 .composer { display: flex; align-items: flex-end; gap: 10px; background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--r-xl); padding: 8px 8px 8px 18px; transition: border-color 0.15s, box-shadow 0.15s; }
 .composer:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(17, 20, 24, 0.06); }
 .composer textarea { flex: 1; resize: none; border: none; outline: none; background: transparent; line-height: 1.5; padding: 9px 0; max-height: 160px; field-sizing: content; }
@@ -129,10 +136,13 @@ button { cursor: pointer; }
 
 /* ---------- mobile < 768px ---------- */
 @media (max-width: 767px) {
+  .brand { padding-left: 16px; }
+  .modes { align-self: stretch; }
+  .mode { flex: 1; padding: 0 8px; }
   .sidebar { position: fixed; inset: 0 auto 0 0; width: 300px; z-index: 30; margin-left: 0; transform: translateX(-100%); transition: transform var(--t-sidebar) var(--ease); }
   .app.drawer-open .sidebar { transform: none; }
   .app.side-closed .sidebar { margin-left: 0; }
-  .topbar { padding: 0 6px; }
+  .topbar, .app.side-closed .topbar { padding: 0 6px; }
   .desktop-only { display: none !important; }
   .scroll { padding: 20px 16px; }
   .hero { padding-top: 48px; }

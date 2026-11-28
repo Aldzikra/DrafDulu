@@ -161,8 +161,8 @@ func TestHandlerCreateDenganProfile(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	if resp.Draft != "Halo Rani, NIM 220123." {
-		t.Errorf("draft = %q, want %q", resp.Draft, "Halo Rani, NIM 220123.")
+	if resp.Draft != "Halo Rani, NIM 2201234." {
+		t.Errorf("draft = %q, want %q", resp.Draft, "Halo Rani, NIM 2201234.")
 	}
 	if len(resp.Changes) != 1 || resp.Changes[0] != "Menambahkan identitas" {
 		t.Errorf("changes = %v", resp.Changes)

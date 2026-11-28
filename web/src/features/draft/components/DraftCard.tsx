@@ -5,6 +5,7 @@ export type ReviseOpts = { variant?: Variant; formality?: Formality };
 
 const CHIPS: { label: string; opts: ReviseOpts }[] = [
   { label: "Lebih singkat", opts: { variant: "shorter" } },
+  { label: "Lebih panjang", opts: { variant: "longer" } },
   { label: "Lebih formal", opts: { formality: "formal", variant: "regenerate" } },
   { label: "Buat ulang", opts: { variant: "regenerate" } },
 ];
@@ -55,9 +56,6 @@ export function DraftCard({
           <button type="button" className="chip" onClick={() => onCopy(text)}>
             Salin
           </button>
-          <a className="chip" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener">
-            Buka di WhatsApp
-          </a>
         </div>
       )}
     </article>

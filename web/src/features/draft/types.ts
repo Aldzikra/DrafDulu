@@ -1,5 +1,5 @@
 export type Mode = "dosen" | "mahasiswa" | "pengumuman" | "perbaiki";
-export type Variant = "default" | "shorter" | "regenerate";
+export type Variant = "default" | "shorter" | "longer" | "regenerate";
 export type Formality = "santai" | "netral" | "formal";
 
 export const MODES: { id: Mode; label: string }[] = [

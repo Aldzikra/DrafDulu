@@ -43,7 +43,7 @@ export function Composer({
             id="input"
             rows={1}
             maxLength={MAX_INPUT}
-            placeholder="Tulis seadanya…"
+            placeholder="Tulis seadanya, misal: pak mau bimbingan bab 3…"
             value={text}
             onChange={(e) => {
               setText(e.target.value);

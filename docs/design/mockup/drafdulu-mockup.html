@@ -15,7 +15,11 @@
     di web/src/features/<fitur>/components/ (lihat docs/CLEAN_ARCHITECTURE.md §3).
   - Token warna/radius/motion ada di :root. Pakai nilai yang SAMA di Tailwind config.
   - Data di sini dummy. Di aplikasi asli, draf datang dari POST /api/draft.
-  - Logo & ikon final: docs/logo/*, docs/icon/*.
+  - Logo & ikon final: docs/design/logo/*, docs/design/icon/*.
+  PHASE 2 (revisi review): sidebar toggle tetap di satu posisi (tidak melompat), header sidebar &
+  topbar sama tinggi (56px) dengan garis sejajar; tanpa WhatsApp; chip "Lebih panjang" (variant
+  `longer`); pemilih mode = segmented control (bukan pill); copy & contoh khusus pelajar/mahasiswa.
+  PHASE 3 (belum dibangun, lihat docs/ARCHITECTURE.md §11): titik integrasi ditandai `PHASE3:`.
 -->
 <style>
 :root{
@@ -44,13 +48,16 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--teal-text);outline-offset:2px}
 
 /* ---------- layout ---------- */
-.app{display:flex;height:100vh;overflow:hidden}
+.app{position:relative;display:flex;height:100vh;overflow:hidden}
+/* Toggle sidebar SATU elemen di posisi tetap → tidak melompat saat buka/tutup */
+.side-toggle{position:absolute;top:6px;left:8px;z-index:5}
 .sidebar{width:260px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--line);
-  padding:14px 12px;display:flex;flex-direction:column;gap:6px;
+  padding:0 12px 14px;display:flex;flex-direction:column;gap:6px;
   transition:margin-left var(--t-sidebar) var(--ease)}
 .app.side-closed .sidebar{margin-left:-260px}
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
-.topbar{height:56px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line)}
+.topbar{height:56px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);transition:padding-left var(--t-sidebar) var(--ease)}
+.app.side-closed .topbar{padding-left:60px}
 .topbar .title{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .body{flex:1;display:flex;min-height:0}
 .thread-col{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -58,7 +65,8 @@ button{cursor:pointer}
 .wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 
 /* ---------- komponen ---------- */
-.brand{display:flex;align-items:center;gap:10px;padding:4px 6px 12px;font-family:var(--font-head);font-weight:700;font-size:17px}
+/* Header sidebar = tinggi & garis bawah sama dengan .topbar (56px) */
+.brand{height:56px;flex-shrink:0;margin:0 -12px 8px;padding:0 12px 0 60px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:700;font-size:17px;white-space:nowrap}
 .brand b{font-weight:500}
 .icon-btn{width:var(--tap);height:var(--tap);border:none;background:transparent;border-radius:var(--r-sm);color:var(--text-2);display:inline-flex;align-items:center;justify-content:center}
 .icon-btn:hover{background:var(--input)}
@@ -73,6 +81,7 @@ button{cursor:pointer}
 
 .hero{padding-top:10vh;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center}
 .hero h1{margin:0;font-family:var(--font-head);font-size:34px;letter-spacing:-.02em}
+.hero p{margin:-14px 0 0;color:var(--text-2)}
 .suggest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
 .suggest button{text-align:left;padding:16px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--card);line-height:1.45;font-size:14px;transition:border-color .15s,transform .15s}
 .suggest button:hover{border-color:var(--line-strong);transform:translateY(-1px)}
@@ -92,9 +101,11 @@ button{cursor:pointer}
 
 .composer-area{padding:10px 20px 18px}
 .composer-area .wrap{gap:10px}
-.modes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.mode{flex-shrink:0;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);color:var(--text-2);font-size:13px;font-weight:500;transition:background .15s,color .15s}
-.mode[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+/* Segmented control bersudut tegas (bukan pill) */
+.modes{align-self:flex-start;max-width:100%;display:inline-flex;gap:2px;padding:3px;background:var(--input);border:1px solid var(--line);border-radius:var(--r-sm);overflow-x:auto;scrollbar-width:none}
+.mode{flex-shrink:0;height:30px;padding:0 12px;border:none;border-radius:7px;background:transparent;color:var(--text-2);font-size:13px;font-weight:500;transition:background .15s,color .15s,box-shadow .15s}
+.mode:hover{color:var(--text)}
+.mode[aria-pressed="true"]{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(17,20,24,.08),0 0 0 1px var(--line)}
 .composer{display:flex;align-items:flex-end;gap:10px;background:var(--card);border:1px solid var(--line-strong);border-radius:var(--r-xl);padding:8px 8px 8px 18px;transition:border-color .15s,box-shadow .15s}
 .composer:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(17,20,24,.06)}
 .composer textarea{flex:1;resize:none;border:none;outline:none;background:transparent;line-height:1.5;padding:9px 0;max-height:160px}
@@ -133,10 +144,13 @@ button{cursor:pointer}
 
 /* ---------- mobile < 768px ---------- */
 @media (max-width:767px){
+  .brand{padding-left:16px}
+  .modes{align-self:stretch}
+  .mode{flex:1;padding:0 8px}
   .sidebar{position:fixed;inset:0 auto 0 0;width:300px;z-index:30;margin-left:0;transform:translateX(-100%);transition:transform var(--t-sidebar) var(--ease)}
   .app.drawer-open .sidebar{transform:none}
   .app.side-closed .sidebar{margin-left:0}
-  .topbar{padding:0 6px}
+  .topbar,.app.side-closed .topbar{padding:0 6px}
   .desktop-only{display:none!important}
   .scroll{padding:20px 16px}
   .hero{padding-top:48px}
@@ -170,29 +184,29 @@ button{cursor:pointer}
     <div class="brand">
       <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#000"/><path d="M15 9 H38 L49 20 V55 H15 Z" fill="#fff"/><path d="M38 9 L49 20 H38 Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 48 C26 47 30 41 31.5 30 C33.5 38 37.5 45 43 48 Z" fill="#000"/><path d="M21 19 H31" stroke="#000" stroke-width="3.6" stroke-linecap="round"/></svg>
       <span>Draf<b>Dulu</b></span>
-      <button class="icon-btn desktop-only" style="margin-left:auto" data-action="toggle-sidebar" aria-label="Tutup sidebar">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
-      </button>
     </div>
     <button class="btn" style="justify-content:flex-start" data-action="new">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Draf baru
     </button>
+    <!-- PHASE3: riwayat tersinkron per akun (GET /api/history). MVP: hanya sesi ini, di memori. -->
     <p class="hist-label">Hari ini</p>
-    <button class="hist-item" id="hist-current" data-action="open-thread">Minta bimbingan Bab 3</button>
-    <button class="hist-item">Pengumuman kuis PBO</button>
+    <button class="hist-item" id="hist-current" data-action="open-thread">Bimbingan Bab 3 skripsi</button>
+    <button class="hist-item">Umumkan kuis Basis Data</button>
     <p class="hist-label">7 hari terakhir</p>
-    <button class="hist-item">Izin tidak hadir praktikum <span class="badge">Final</span></button>
-    <button class="hist-item">Follow-up revisi nilai</button>
+    <button class="hist-item">Tanya laporan praktikum <span class="badge">Final</span></button>
+    <button class="hist-item">Bagi tugas presentasi kelompok</button>
+    <!-- PHASE3: slot akun di bawah sidebar → /akun (profil & gaya tulisan), /dasbor (analitik), Keluar. -->
   </nav>
+  <!-- Toggle desktop: satu tombol, posisi absolut tetap; ikut aria-expanded -->
+  <button class="icon-btn side-toggle desktop-only" id="side-toggle" data-action="toggle-sidebar" aria-label="Tutup sidebar" aria-expanded="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+  </button>
   <div class="scrim" id="scrim" data-action="close-overlays"></div>
 
   <main class="main">
     <header class="topbar" data-component="TopBar">
       <button class="icon-btn mobile-only" data-action="open-drawer" aria-label="Buka riwayat">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h16"/></svg>
-      </button>
-      <button class="icon-btn desktop-only hidden" id="open-side" data-action="toggle-sidebar" aria-label="Buka sidebar">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
       </button>
       <span class="title" id="title">Draf baru</span>
       <span class="mode-tag desktop-only" id="mode-tag">Mode Dosen</span>
@@ -210,12 +224,13 @@ button{cursor:pointer}
           <div class="wrap">
             <!-- Layar 1: Workspace kosong -->
             <div class="hero enter" id="hero" data-component="EmptyWorkspace">
-              <h1>Mau nge-draf apa hari ini?</h1>
+              <h1>Mau nge-draf pesan apa hari ini?</h1>
+              <p>Untuk dosen, guru, teman sekelas, atau grup kelas.</p>
               <div class="suggest">
-                <button data-suggest="pak mau bimbingan bab 3 kapan bisa"><b>Minta bimbingan</b><br><span>ke dosen pembimbing skripsi</span></button>
-                <button data-suggest="bu saya izin tidak masuk praktikum besok karena sakit"><b>Izin tidak hadir</b><br><span>kelas atau praktikum</span></button>
-                <button data-suggest="kuis PBO pindah ke kamis jam 10 di lab 2"><b>Umumkan ke kelas</b><br><span>jadwal, tugas, kuis</span></button>
-                <button data-suggest="pak tugasnya udah saya kirim ya maaf telat"><b>Rapikan pesanku</b><br><span>tempel teks, aku perbaiki</span></button>
+                <button data-mode-pick="Dosen" data-suggest="pak mau bimbingan bab 3 kapan bisa"><b>Minta bimbingan skripsi</b><br><span>ke dosen pembimbing</span></button>
+                <button data-mode-pick="Mahasiswa" data-suggest="guys bagi tugas ppt kelompok ya aku slide 1-5 sisanya atur aja deadline jumat"><b>Bagi tugas presentasi</b><br><span>ke teman kelompok</span></button>
+                <button data-mode-pick="Pengumuman" data-suggest="kuis basis data pindah ke kamis jam 10 di lab 2 bawa laptop"><b>Umumkan ke kelas</b><br><span>kuis, jadwal, tugas</span></button>
+                <button data-mode-pick="Perbaiki" data-suggest="pak mau nanya materi minggu lalu bedanya 2NF sama 3NF apa ya"><b>Rapikan pertanyaan diskusi</b><br><span>tempel teks, aku perbaiki</span></button>
               </div>
             </div>
             <!-- Layar 2: Thread iterasi (diisi JS) -->
@@ -233,7 +248,7 @@ button{cursor:pointer}
             </div>
             <form class="composer" id="composer">
               <label for="input" class="sr-only">Tulis maksud pesanmu</label>
-              <textarea id="input" rows="1" maxlength="1000" placeholder="Tulis seadanya…"></textarea>
+              <textarea id="input" rows="1" maxlength="1000" placeholder="Tulis seadanya, misal: pak mau bimbingan bab 3…"></textarea>
               <button class="send" id="send" type="submit" aria-label="Buat draf" disabled>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
               </button>
@@ -264,7 +279,6 @@ button{cursor:pointer}
           <p>v2 ditandai Final</p>
           <div class="row">
             <button class="btn btn-ink" data-action="copy">Salin</button>
-            <a class="btn" id="wa-link" target="_blank" rel="noopener">Buka di WhatsApp</a>
             <button class="btn" data-action="export">Export .txt</button>
           </div>
         </div>
@@ -310,8 +324,9 @@ function addDraft(text) {
         <div class="draft-card">${esc(text)}</div>${tip}
         <div class="chips">
           <button class="chip" data-chip="Lebih singkat">Lebih singkat</button>
+          <button class="chip" data-chip="Lebih panjang">Lebih panjang</button>
           <button class="chip" data-chip="Lebih formal">Lebih formal</button>
-          <button class="chip" data-chip="Tambah tenggat">Tambah tenggat</button>
+          <button class="chip" data-chip="Buat ulang">Buat ulang</button>
           <button class="chip" data-action="copy">Salin</button>
         </div>
       </article>`));
@@ -321,9 +336,14 @@ function addDraft(text) {
   }, 650);
 }
 
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.mode').forEach((m) => m.setAttribute('aria-pressed', String(m.dataset.mode === mode)));
+  $('#mode-tag').textContent = 'Mode ' + mode;
+}
 function startThread(text) {
   hero.classList.add('hidden'); thread.classList.remove('hidden');
-  $('#title').textContent = 'Minta bimbingan Bab 3';
+  $('#title').textContent = 'Bimbingan Bab 3 skripsi';
   $('#hist-current').classList.add('active');
   addBubble(text); addDraft(DUMMY.v1);
 }
@@ -352,7 +372,6 @@ function closeOverlays() { app.classList.remove('drawer-open'); scrim.classList.
 function markFinal() {
   state.final = true;
   $('#final-cta').classList.add('hidden'); $('#final-box').classList.remove('hidden');
-  $('#wa-link').href = 'https://wa.me/?text=' + encodeURIComponent(state.versions.at(-1));
 }
 
 /* events */
@@ -372,15 +391,15 @@ $('#composer').addEventListener('submit', (e) => {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-action],[data-suggest],[data-chip],[data-mode]');
   if (!t) return;
-  if (t.dataset.suggest) return startThread(t.dataset.suggest);
+  if (t.dataset.suggest) { setMode(t.dataset.modePick); return startThread(t.dataset.suggest); }
   if (t.dataset.chip) return revise(t.dataset.chip);
-  if (t.dataset.mode) {
-    state.mode = t.dataset.mode;
-    document.querySelectorAll('.mode').forEach((m) => m.setAttribute('aria-pressed', String(m === t)));
-    $('#mode-tag').textContent = 'Mode ' + state.mode; return;
-  }
+  if (t.dataset.mode) return setMode(t.dataset.mode);
   switch (t.dataset.action) {
-    case 'toggle-sidebar': app.classList.toggle('side-closed'); $('#open-side').classList.toggle('hidden', !app.classList.contains('side-closed')); break;
+    case 'toggle-sidebar': {
+      const closed = app.classList.toggle('side-closed');
+      t.setAttribute('aria-expanded', String(!closed));
+      t.setAttribute('aria-label', closed ? 'Buka sidebar' : 'Tutup sidebar'); break;
+    }
     case 'open-drawer': app.classList.add('drawer-open'); scrim.classList.add('show'); break;
     case 'close-overlays': closeOverlays(); break;
     case 'new': resetAll(); break;

@@ -53,7 +53,7 @@ Pembeda utama dibanding "minta ChatGPT bikinin chat sopan":
 ### 5.2 Kontrol tambahan
 - Tingkat formalitas (slider 3 level) per mode.
 - Isian opsional: nama, NIM, kelas, nama dosen/gelar — disimpan **lokal** di browser.
-- Tombol **Salin**, **Buka di WhatsApp** (`wa.me/?text=`), **Buat ulang**, **Lebih singkat**.
+- Tombol **Salin**, **Buat ulang**, **Lebih singkat**, **Lebih panjang**.
 - Catatan etika ("Tips: kirim di jam kerja, 08.00–17.00") — tampil bila relevan.
 
 ## 6. Alur Pengguna Utama
@@ -62,7 +62,7 @@ Pembeda utama dibanding "minta ChatGPT bikinin chat sopan":
 2. Tulis maksud seadanya: *"pak mau bimbingan bab 3 kapan bisa"*.
 3. (Opsional) isi profil sekali.
 4. Klik **DrafDulu** → draf muncul + catatan etika.
-5. Salin / buka di WhatsApp. Beri 👍/👎 (untuk evaluasi).
+5. Salin lalu tempel di WhatsApp/email/LMS. Beri 👍/👎 (untuk evaluasi).
 
 ## 7. Metrik
 

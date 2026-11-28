@@ -67,20 +67,12 @@ export function DraftWorkspace() {
           <span>
             Draf<b>Dulu</b>
           </span>
-          <button
-            type="button"
-            className="icon-btn desktop-only"
-            style={{ marginLeft: "auto" }}
-            onClick={() => setSideClosed(true)}
-            aria-label="Tutup sidebar"
-          >
-            <PanelLeft size={18} aria-hidden />
-          </button>
         </div>
         <button type="button" className="btn" style={{ justifyContent: "flex-start" }} onClick={startNew}>
           <Plus size={16} aria-hidden />
           Draf baru
         </button>
+        {/* PHASE3: riwayat tersinkron per akun (GET /api/history). MVP: hanya sesi ini, di memori. */}
         {turns.length > 0 && (
           <>
             <p className="hist-label">Sesi ini</p>
@@ -90,7 +82,17 @@ export function DraftWorkspace() {
             </button>
           </>
         )}
+        {/* PHASE3: slot akun di bawah sidebar → /akun (profil & gaya tulisan), /dasbor (analitik), Keluar. */}
       </nav>
+      <button
+        type="button"
+        className="icon-btn side-toggle desktop-only"
+        onClick={() => setSideClosed((c) => !c)}
+        aria-label={sideClosed ? "Buka sidebar" : "Tutup sidebar"}
+        aria-expanded={!sideClosed}
+      >
+        <PanelLeft size={18} aria-hidden />
+      </button>
       <div
         className={`scrim${drawerOpen || canvasOpen ? " show" : ""} ${canvasOpen && !drawerOpen ? "mobile-only" : ""}`}
         onClick={() => {
@@ -104,11 +106,6 @@ export function DraftWorkspace() {
           <button type="button" className="icon-btn mobile-only" onClick={() => setDrawerOpen(true)} aria-label="Buka riwayat">
             <Menu size={22} aria-hidden />
           </button>
-          {sideClosed && (
-            <button type="button" className="icon-btn desktop-only" onClick={() => setSideClosed(false)} aria-label="Buka sidebar">
-              <PanelLeft size={18} aria-hidden />
-            </button>
-          )}
           <span className="title">{title}</span>
           <span className="mode-tag desktop-only">Mode {modeLabel(mode)}</span>
           {versions.length >= 2 && (

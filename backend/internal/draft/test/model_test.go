@@ -61,6 +61,7 @@ func TestVariantValid(t *testing.T) {
 		{"default", draft.VariantDefault, true},
 		{"shorter", draft.VariantShorter, true},
 		{"regenerate", draft.VariantRegenerate, true},
+		{"longer", draft.VariantLonger, true},
 		{"kosong", "", false},
 		{"tidak dikenal", "lebih_panjang", false},
 	}

@@ -91,7 +91,7 @@ fase/0-mvp ●─●─●─┘            \    │           \     │
 - [x] **T4.6** `features/draft/`: `api.ts`, `types.ts`, `hooks/useDraft.ts` + test
 - [x] **T4.7** `ModeTabs` — mode tersimpan saat refresh (**M1**)
 - [x] **T4.8** `InputBox` + counter (**M2**)
-- [x] **T4.9** `DraftCard`: Salin, Buka di WhatsApp, Buat ulang, Lebih singkat (**M6, M7**)
+- [x] **T4.9** `DraftCard`: Salin, Buat ulang, Lebih singkat, Lebih panjang (**M6, M7**)
 - [x] **T4.10** `EtikaTips` (**M5**)
 - [ ] **T4.11** `features/feedback/`: tombol 👍/👎 + opsi bagikan teks (**M8**) + test
 - [x] **T4.12** State loading/error ramah; uji 360px

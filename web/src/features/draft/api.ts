@@ -8,6 +8,8 @@ export function localRFC3339(d = new Date()): string {
   return `${local}${off >= 0 ? "+" : "-"}${pad(off / 60)}:${pad(off % 60)}`;
 }
 
+// PHASE3: request ikut cookie sesi (same-origin via rewrites) → backend tahu user_id untuk
+// riwayat & analitik. 401 → arahkan ke /masuk. Tidak ada token di localStorage.
 export async function createDraft(req: DraftRequest): Promise<DraftResponse> {
   let res: Response;
   try {

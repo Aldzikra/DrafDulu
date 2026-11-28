@@ -122,6 +122,7 @@ func TestCreateVariantMenambahInstruksi(t *testing.T) {
 	}{
 		{"shorter", draft.VariantShorter, "lebih singkat"},
 		{"regenerate", draft.VariantRegenerate, "pendekatan dan susunan kalimat yang berbeda"},
+		{"longer", draft.VariantLonger, "lebih lengkap"},
 	}
 
 	for _, tt := range tests {
