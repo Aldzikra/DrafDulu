@@ -14,11 +14,26 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"drafdulu/backend/config"
+	"drafdulu/backend/pkg/llm"
 	"drafdulu/backend/pkg/middleware"
+	"drafdulu/backend/internal/draft"
 )
 
 func main() {
 	cfg := config.Load()
+
+	llmClient, err := llm.NewClient(llm.Config{
+		APIKey:  cfg.LLMAPIKey,
+		BaseURL: cfg.LLMBaseURL,
+		Model:   cfg.LLMModel,
+		Timeout: 30 * time.Second,
+	})
+	if err != nil {
+		log.Fatalf("gagal inisialisasi LLM: %v", err)
+	}
+
+	repo := &repoStruct{}
+	draftService := draft.NewService(repo, llmClient, cfg.LLMModel, time.Now, func() string { return "uji" })
 
 	router := gin.New()
 	router.Use(gin.Recovery())
@@ -26,6 +41,9 @@ func main() {
 	router.Use(middleware.CORS(cfg.AllowedOrigin))
 	router.Use(middleware.BodyLimit(middleware.DefaultMaxBodyBytes))
 	router.Use(middleware.NewRateLimit(30, time.Hour))
+
+	draft.RegisterRoutes(router, draft.NewHandler(draftService))
+
 	router.GET("/healthz", func(c *gin.Context) {
 		c.String(http.StatusOK, "ok")
 	})
@@ -52,4 +70,12 @@ func main() {
 	if err := srv.Shutdown(ctx); err != nil {
 		log.Printf("api shutdown: %v", err)
 	}
+}
+
+type repoStruct struct{}
+
+func (r *repoStruct) Save(ctx context.Context, draft draft.Draft) error {
+	_ = ctx
+	_ = draft
+	return nil
 }

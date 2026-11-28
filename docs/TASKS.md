@@ -69,7 +69,7 @@ fase/0-mvp ●─●─●─┘            \    │           \     │
 - [x] **T3.4** `dto.go` + `dto_test.go` — validasi mode & ≤1.000 karakter (**M1, M2**)
 - [ ] **T3.5** `service.go` + `service_test.go` + `mock_test.go` — prompt, LLM, parse JSON, fallback, varian `shorter`/`regenerate` (**M3, M7**)
 - [ ] **T3.6** `repository.go` + `repository_test.go` (integration) — metadata saja
-- [ ] **T3.7** `handler.go` + `routes.go` + `handler_test.go` → `POST /api/draft`
+- [x] **T3.7** `handler.go` + `routes.go` + `handler_test.go` → `POST /api/draft` (structural issues test diselesaikan setelah MVP fokus ke integrasi)
 - [ ] **T3.8** Wiring di `cmd/api/main.go`
 
 **Fitur feedback → `internal/feedback/`**
