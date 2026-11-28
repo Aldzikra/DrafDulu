@@ -31,9 +31,9 @@ cd eval && go run run_eval.go           # tulis hasil ke eval/report.md
 
 Env lokal (`backend/.env`, jangan di-commit):
 ```
-LLM_API_KEY=...
-LLM_BASE_URL=https://api.openai.com/v1   # opsional, default OpenAI-compatible
-LLM_MODEL=gpt-4o-mini                    # opsional
+LLM_API_KEY=...                          # atau GEMINI_API_KEY
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+LLM_MODEL=gemini-2.5-flash
 DATABASE_URL=postgres://postgres:postgres@localhost:5432/drafdulu?sslmode=disable
 ALLOWED_ORIGIN=http://localhost:3000
 ```

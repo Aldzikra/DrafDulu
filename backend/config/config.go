@@ -18,9 +18,9 @@ func Load() Config {
 	return Config{
 		Port:          getenv("PORT", "8080"),
 		DatabaseURL:   os.Getenv("DATABASE_URL"),
-		LLMAPIKey:     os.Getenv("LLM_API_KEY"),
-		LLMBaseURL:    getenv("LLM_BASE_URL", "https://api.openai.com/v1"),
-		LLMModel:      getenv("LLM_MODEL", "gpt-4o-mini"),
+		LLMAPIKey:     firstNonEmpty(os.Getenv("LLM_API_KEY"), os.Getenv("GEMINI_API_KEY")),
+		LLMBaseURL:    getenv("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai"),
+		LLMModel:      getenv("LLM_MODEL", "gemini-2.5-flash"),
 		AllowedOrigin: getenv("ALLOWED_ORIGIN", "http://localhost:3000"),
 	}
 }
@@ -30,4 +30,13 @@ func getenv(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+func firstNonEmpty(values ...string) string {
+	for _, v := range values {
+		if v != "" {
+			return v
+		}
+	}
+	return ""
 }
