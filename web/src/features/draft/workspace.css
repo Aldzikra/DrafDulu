@@ -1,4 +1,4 @@
-/* Workspace (/app) — disalin dari docs/design/mockup/drafdulu-mockup.html, di-scope ke .app
+/* Workspace (/workspace) — disalin dari docs/design/mockup/drafdulu-mockup.html, di-scope ke .app
    agar tidak bentrok dengan kelas landing/auth (.site). */
 .app {
   & { position: relative; display: flex; height: 100dvh; overflow: hidden; }

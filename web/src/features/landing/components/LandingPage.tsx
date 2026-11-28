@@ -83,7 +83,7 @@ export function LandingPage() {
                 jadi pesan yang sopan, jelas, dan pas nadanya.
               </p>
               <div className="hero-cta">
-                <Link className="btn btn-ink btn-lg" href="/app">
+                <Link className="btn btn-ink btn-lg" href="/workspace">
                   Coba sekarang, gratis
                 </Link>
                 <a className="btn btn-lg" href="#contoh">
@@ -183,7 +183,7 @@ export function LandingPage() {
             <div className="cta reveal">
               <h2>Chat ke dosen nggak perlu deg-degan lagi</h2>
               <p>Gratis, tanpa akun.</p>
-              <Link className="btn btn-lg" href="/app">
+              <Link className="btn btn-lg" href="/workspace">
                 Coba DrafDulu
               </Link>
             </div>

@@ -988,6 +988,7 @@
         *::before,
         *::after {
           animation-duration: 1ms !important;
+          animation-delay: 0ms !important;
           transition-duration: 1ms !important;
         }
         .reveal {
@@ -996,6 +997,37 @@
         }
         
       }
+  /* ---------- motion auth ---------- */
+  /* Panel gelap muncul sekali (layout bersama tetap terpasang saat login ↔ register). */
+  .auth-side { animation: site-fade 420ms var(--ease) both; }
+  /* Teks panel berganti per halaman (key = halaman di AuthSideCopy). */
+  .side-copy { animation: site-sideIn 380ms var(--ease) both; }
+  .side-copy .auth-points > div { animation: site-sideIn 380ms var(--ease) both; }
+  .side-copy .auth-points > div:nth-child(1) { animation-delay: 120ms; }
+  .side-copy .auth-points > div:nth-child(2) { animation-delay: 180ms; }
+  .side-copy .auth-points > div:nth-child(3) { animation-delay: 240ms; }
+  /* Isi form naik bertahap setiap kali halaman form dipasang. */
+  .auth-card > :not(.toast) { animation: site-rise 420ms var(--ease) both; }
+  .auth-card > :nth-child(1) { animation-delay: 0ms; }
+  .auth-card > :nth-child(2) { animation-delay: 45ms; }
+  .auth-card > :nth-child(3) { animation-delay: 90ms; }
+  .auth-card > :nth-child(4) { animation-delay: 135ms; }
+  .auth-card > :nth-child(5) { animation-delay: 180ms; }
+  .auth-card > :nth-child(6) { animation-delay: 225ms; }
+  .auth-card > :nth-child(7) { animation-delay: 270ms; }
+  .auth-card > :nth-child(8) { animation-delay: 315ms; }
+  .auth-card > :nth-child(9) { animation-delay: 360ms; }
+  .auth-card > :nth-child(10) { animation-delay: 405ms; }
+  .auth-card > :nth-child(11) { animation-delay: 450ms; }
+  .auth-card > :nth-child(12) { animation-delay: 495ms; }
+  /* Fokus input: garis & bayangan sudah transisi; label ikut menegas. */
+  .field label { transition: color 0.15s; }
+  .field:focus-within label { color: var(--text); }
+  .field:not(:focus-within) label { color: var(--text-2); }
+  /* Tombol submit: label bergeser halus saat spinner muncul. */
+  .btn-label { transition: opacity 0.15s, transform 0.2s var(--ease); }
+  .loading .btn-label { transform: translateX(4px); }
+
 }
 
 @keyframes site-viewIn {
@@ -1018,3 +1050,6 @@
           transform: rotate(360deg);
         }
       }
+@keyframes site-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes site-sideIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@keyframes site-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

@@ -18,7 +18,7 @@
     #/          → Landing     → Next: app/(marketing)/page.tsx
     #/login     → Masuk       → Next: app/(auth)/login/page.tsx
     #/register  → Daftar      → Next: app/(auth)/register/page.tsx
-  Setelah berhasil masuk/daftar → redirect ke workspace (app/(app)/page.tsx, lihat drafdulu-mockup.html).
+  Setelah berhasil masuk/daftar → redirect ke workspace (app/workspace/page.tsx, lihat drafdulu-mockup.html).
 
   Integrasi Phase 3 (TODO, belum ada di MVP):
     POST /api/auth/register   {name,email,level,institution,password} → 201 + cookie sesi httpOnly
@@ -1226,7 +1226,7 @@
                 jelas, dan pas nadanya.
               </p>
               <div class="hero-cta">
-                <a class="btn btn-ink btn-lg" href="#/app" data-try
+                <a class="btn btn-ink btn-lg" href="#/workspace" data-try
                   >Coba sekarang, gratis</a
                 >
                 <a class="btn btn-lg" href="#contoh" data-scroll
@@ -1666,7 +1666,7 @@
             <div class="cta reveal" data-component="FinalCta">
               <h2>Chat ke dosen nggak perlu deg-degan lagi</h2>
               <p>Gratis, tanpa akun.</p>
-              <a class="btn btn-lg" href="#/app" data-try>Coba DrafDulu</a>
+              <a class="btn btn-lg" href="#/workspace" data-try>Coba DrafDulu</a>
             </div>
           </div>
         </section>
@@ -2205,7 +2205,7 @@
       $$("[data-try]").forEach((a) =>
         a.addEventListener("click", (e) => {
           e.preventDefault();
-          toast("Membuka workspace… (MVP: app/(app)/page.tsx)");
+          toast("Membuka workspace… (MVP: app/workspace/page.tsx)");
         }),
       );
 
@@ -2270,7 +2270,7 @@
         if (badEmail || badPw) return $(".invalid input", form)?.focus();
         busy(form, true);
         // TODO(phase3): const res = await fetch('/api/auth/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:d.email, password:d.password, remember: !!d.remember}), credentials:'include'});
-        //               401 → tampilkan #login-alert; 200 → router.replace(next ?? '/app')
+        //               401 → tampilkan #login-alert; 200 → router.replace(next ?? '/workspace')
         await new Promise((r) => setTimeout(r, 900));
         busy(form, false);
         if (d.email.startsWith("salah")) {
@@ -2299,7 +2299,7 @@
           return $(".invalid input, .invalid select", form)?.focus();
         busy(form, true);
         // TODO(phase3): POST /api/auth/register {name,email,level,institution,password}
-        //               409 → "Email sudah terdaftar" di #register-alert; 201 → kirim email verifikasi, lalu ke /app/onboarding
+        //               409 → "Email sudah terdaftar" di #register-alert; 201 → kirim email verifikasi, lalu ke /workspace
         await new Promise((r) => setTimeout(r, 1000));
         busy(form, false);
         toast("Akun dibuat. Cek email untuk verifikasi.");
